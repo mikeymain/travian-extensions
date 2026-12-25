@@ -1,17 +1,10 @@
-/**
- * Travian Rank Tracker 5.0 — shared popup helpers.
- *
- * Loaded after utils.js and before every other popup script. Defines only the
- * shared globals listed in the popup contract; no DOM work runs at load time.
- */
+/** Shared popup helpers. Loaded after utils.js and before every other popup script. */
 
-/** Chrome extension API namespace. */
 const api = chrome;
 
 /** Mutable popup session state shared by the popup scripts. */
 const popupState = {
 	activeServerOrigin: null,
-	baselineSnapshot: null,
 	baselineExpired: false,
 	isVelocityMode: false,
 };
@@ -22,14 +15,7 @@ const BASELINE_COOLDOWN_MS = 5 * 60 * 1000;
 /** Opening the popup skips the refresh when the last one is newer than this. */
 const OPEN_REFRESH_SKIP_MS = 30 * 1000;
 
-/**
- * Create an element with an optional class name and text content.
- *
- * @param {string} tag
- * @param {string} [className]
- * @param {string|number} [text]
- * @returns {HTMLElement}
- */
+/** Create an element with an optional class name and text content. */
 function h(tag, className, text) {
 	const el = document.createElement(tag);
 	if (className) el.className = className;
@@ -37,12 +23,7 @@ function h(tag, className, text) {
 	return el;
 }
 
-/**
- * Format a number with locale grouping. Negative values use U+2212.
- *
- * @param {number} n
- * @returns {string}
- */
+/** Format a number with locale grouping. Negative values use U+2212. */
 function fmtNum(n) {
 	if (!Number.isFinite(n)) return "—";
 	const text = Math.abs(n).toLocaleString();
@@ -52,9 +33,6 @@ function fmtNum(n) {
 /**
  * Format a number compactly (1.2k / 3.4M / 1.1B). Values under 10,000 stay
  * exact. Negative values use U+2212; positive values carry no sign.
- *
- * @param {number} n
- * @returns {string}
  */
 function fmtCompact(n) {
 	if (!Number.isFinite(n)) return "—";
@@ -68,7 +46,7 @@ function fmtCompact(n) {
 }
 
 /** Counters that can drop on a weekly reset; never interpolated across a drop. */
-const INTERPOLATION_RESET_KEYS = new Set(["valRob", "valPve", "valPveResources", "valRobExcludingPve", "valBounty"]);
+const INTERPOLATION_RESET_KEYS = new Set(["valRob", "valPve", "valBounty"]);
 
 /** Linear value between `a` and `b`, or null when either is missing. */
 function lerp(a, b, ratio) {
@@ -104,8 +82,7 @@ function interpolateSnapshot(before, after, targetTime) {
 		const value = lerp(before[key], after[key], ratio);
 		if (value != null) point[key] = value;
 	}
-	const top10 = interpolateTop10(before, after, ratio);
-	if (top10) point.top10 = top10;
+	point.top10 = interpolateTop10(before, after, ratio);
 	return point;
 }
 
@@ -115,7 +92,6 @@ function interpolateSnapshot(before, after, targetTime) {
  * point lies in that window, simulate one from the points either side of it.
  */
 function getHistoryPoint(history, targetTime, now = Date.now()) {
-	if (!history?.length || targetTime < history.reduce((oldest, point) => Math.min(oldest, point.timestamp), Infinity)) return null;
 	let closest = null;
 	let before = null;
 	let after = null;
@@ -129,61 +105,36 @@ function getHistoryPoint(history, targetTime, now = Date.now()) {
 		if (item.timestamp <= targetTime && (!before || item.timestamp > before.timestamp)) before = item;
 		if (item.timestamp > targetTime && (!after || item.timestamp < after.timestamp)) after = item;
 	}
+	if (!before) return null;
 	if (closest) return closest;
-	return before && after ? interpolateSnapshot(before, after, targetTime) : null;
+	return after ? interpolateSnapshot(before, after, targetTime) : null;
 }
 
 /**
  * Show a status message in the top bar.
  *
  * @param {string} text
- * @param {"idle"|"busy"|"ok"|"error"} [state="idle"]
+ * @param {"idle"|"busy"|"ok"|"error"} state
  */
-function setStatus(text, state = "idle") {
-	const textEl = document.getElementById("status-text");
-	if (textEl) textEl.textContent = text;
-	const statusEl = document.getElementById("status");
-	if (statusEl) statusEl.dataset.state = state;
+function setStatus(text, state) {
+	document.getElementById("status-text").textContent = text;
+	document.getElementById("status").dataset.state = state;
 }
 
-/**
- * Whether the user asked for reduced motion.
- *
- * @returns {boolean}
- */
+/** Whether the user asked for reduced motion. */
 function reducedMotion() {
-	try {
-		return typeof window !== "undefined" && typeof window.matchMedia === "function" &&
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	} catch {
-		return false;
-	}
+	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/**
- * Rank tier plus the rank's share of the player pool.
- *
- * @param {number} rank
- * @param {number} totalPlayers
- * @returns {{color: string, tier: string, isTop10: boolean, isImmortal: boolean, pct: number|null}}
- */
-function tierInfo(rank, totalPlayers) {
-	const tier = getRankTier(rank, totalPlayers);
-	const pct = Number.isFinite(rank) && rank > 0 && Number.isFinite(totalPlayers) && totalPlayers > 0
-		? rank / totalPlayers : null;
-	return { ...tier, pct };
+/** Translated display name of a rank tier. */
+function tierLabel(tier) {
+	return t(tier[0].toUpperCase() + tier.slice(1));
 }
 
-/**
- * Apply tier data, colour and emphasis classes to an element.
- *
- * @param {HTMLElement} el
- * @param {{color: string, tier: string, isTop10: boolean, isImmortal: boolean}} tier
- */
-function applyTier(el, tier) {
-	if (!el || !tier) return;
-	el.dataset.tier = tier.tier;
-	el.style.setProperty("--tier", tier.color);
-	el.classList.toggle("is-top10", !!tier.isTop10);
-	el.classList.toggle("is-immortal", !!tier.isImmortal);
+/** Apply getRankTier() data, colour and emphasis classes to an element. */
+function applyTier(el, { tier, color, isTop10 }) {
+	el.dataset.tier = tier;
+	el.style.setProperty("--tier", color);
+	el.classList.toggle("is-top10", isTop10);
+	el.classList.toggle("is-immortal", tier === "immortal");
 }

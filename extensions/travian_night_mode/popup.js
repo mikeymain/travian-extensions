@@ -1,7 +1,5 @@
-// Travian Dark Mode — popup controller.
-// Dark Mode and artwork toggles + a custom dark HSV color picker (the native <input type=color>
-// dialog can't be themed) with savable favorite colors. Loads state on open;
-// persists & broadcasts to open Travian tabs on change.
+// Travian Dark Mode popup. The color picker is custom because the native
+// <input type=color> dialog can't be themed.
 
 const toggle = document.getElementById("toggleNight");
 const artworkToggle = document.getElementById("toggleNightAssets");
@@ -20,30 +18,14 @@ const DEFAULT_STATE = "default";
 // Color shown in the picker while in the default (native) state.
 const DEFAULT_SWATCH = "#71d000";
 
-// Favorites: stored as an array of hex strings; seeded once with the signature
-// purple so the strip isn't empty on first run.
-const FAV_KEY = "favoriteColors";
-const NIGHT_KEY = "nightMode";
-const NIGHT_ASSETS_KEY = "nightAssets";
-const COLOR_KEY = "purpleButtonColor";
 const MAX_FAVS = 12;
+// The signature purple, so the strip isn't empty on first run.
 const SEED_FAVS = ["#7e31e4"];
 
-// All Travian TLDs we target. Kept in sync with manifest.content_scripts.matches.
-const TRAVIAN_URL_PATTERNS = [
-	"*://*.travian.com/*",
-	"*://*.travian.de/*",
-	"*://*.travian.us/*",
-	"*://*.travian.fr/*",
-	"*://*.travian.it/*",
-	"*://*.travian.cz/*",
-	"*://*.travian.pl/*",
-	"*://*.travian.ru/*",
-	"*://*.travian.tr/*",
-	"*://*.travian.ae/*",
-	"*://*.travian.net/*",
-	"*://*.travian.co.uk/*",
-];
+// Kept in sync with manifest.content_scripts.matches.
+const TRAVIAN_URL_PATTERNS = ["com", "de", "us", "fr", "it", "cz", "pl", "ru", "tr", "ae", "net", "co.uk"].map(
+	(tld) => `*://*.travian.${tld}/*`,
+);
 
 // Broadcast a message to every open Travian tab so changes apply without a refresh.
 // Tabs without the content script yet pick up the stored preference on load.
@@ -73,37 +55,28 @@ function broadcastPreview() {
 	});
 }
 
-// ── Color math ───────────────────────────────────────────────────────────────
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
 
-const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-
-// h: 0–360, s/v: 0–1 → {r,g,b}: 0–255
-function hsvToRgb(h, s, v) {
+// h: 0–360, s/v: 0–1
+function hsvToHex(h, s, v) {
 	const c = v * s;
 	const hp = (h % 360) / 60;
 	const x = c * (1 - Math.abs((hp % 2) - 1));
-	let r = 0;
-	let g = 0;
-	let b = 0;
-	if (hp < 1) [r, g, b] = [c, x, 0];
-	else if (hp < 2) [r, g, b] = [x, c, 0];
-	else if (hp < 3) [r, g, b] = [0, c, x];
-	else if (hp < 4) [r, g, b] = [0, x, c];
-	else if (hp < 5) [r, g, b] = [x, 0, c];
-	else [r, g, b] = [c, 0, x];
+	const sextants = [
+		[c, x, 0],
+		[x, c, 0],
+		[0, c, x],
+		[0, x, c],
+		[x, 0, c],
+		[c, 0, x],
+	];
 	const m = v - c;
-	return {
-		r: Math.round((r + m) * 255),
-		g: Math.round((g + m) * 255),
-		b: Math.round((b + m) * 255),
-	};
+	const channels = sextants[Math.floor(hp)].map((n) => Math.round((n + m) * 255));
+	return `#${channels.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
 }
 
-// r/g/b: 0–255 → {h:0–360, s:0–1, v:0–1}
+// r/g/b: 0–1 → {h:0–360, s:0–1, v:0–1}
 function rgbToHsv(r, g, b) {
-	r /= 255;
-	g /= 255;
-	b /= 255;
 	const max = Math.max(r, g, b);
 	const min = Math.min(r, g, b);
 	const d = max - min;
@@ -117,36 +90,21 @@ function rgbToHsv(r, g, b) {
 	return { h, s: max === 0 ? 0 : d / max, v: max };
 }
 
-function rgbToHex({ r, g, b }) {
-	return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
-}
-
-// Accepts "#rgb", "#rrggbb" (with or without #); returns {r,g,b} or null.
+// Accepts "#rgb", "#rrggbb" (with or without #); returns [r, g, b] (0–1) or null.
 function hexToRgb(hex) {
 	let h = String(hex).trim().replace(/^#/, "");
-	if (/^[0-9a-f]{3}$/i.test(h)) {
-		h = h
-			.split("")
-			.map((c) => c + c)
-			.join("");
-	}
+	if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, "$&$&");
 	if (!/^[0-9a-f]{6}$/i.test(h)) return null;
-	const int = parseInt(h, 16);
-	return { r: (int >> 16) & 255, g: (int >> 8) & 255, b: int & 255 };
+	return h.match(/../g).map((pair) => parseInt(pair, 16) / 255);
 }
-
-// ── Picker state ──────────────────────────────────────────────────────────────
 
 let hsv = { h: 0, s: 0, v: 0 };
 let favorites = [];
 
-function currentHex() {
-	return rgbToHex(hsvToRgb(hsv.h, hsv.s, hsv.v));
-}
+const currentHex = () => hsvToHex(hsv.h, hsv.s, hsv.v);
 
-// Paint thumbs, hue base, preview and (unless being typed in) the hex field.
 function renderPicker() {
-	svArea.style.backgroundColor = rgbToHex(hsvToRgb(hsv.h, 1, 1));
+	svArea.style.backgroundColor = hsvToHex(hsv.h, 1, 1);
 	svThumb.style.left = `${hsv.s * 100}%`;
 	svThumb.style.top = `${(1 - hsv.v) * 100}%`;
 	hueThumb.style.left = `${(hsv.h / 360) * 100}%`;
@@ -160,7 +118,7 @@ function renderPicker() {
 function setFromHex(hex) {
 	const rgb = hexToRgb(hex);
 	if (!rgb) return false;
-	const next = rgbToHsv(rgb.r, rgb.g, rgb.b);
+	const next = rgbToHsv(...rgb);
 	hsv = { h: next.s === 0 ? hsv.h : next.h, s: next.s, v: next.v };
 	renderPicker();
 	return true;
@@ -169,26 +127,26 @@ function setFromHex(hex) {
 // Persist the current color as the chosen button color and push it to tabs.
 function persistCurrent() {
 	const hex = currentHex();
-	save({ [COLOR_KEY]: hex });
+	save({ purpleButtonColor: hex });
 	broadcast({ buttonColor: hex });
 }
 
-// Apply a color (favorite click): update the picker, persist, broadcast.
-function applyColor(hex) {
-	if (setFromHex(hex)) persistCurrent();
-}
-
-// ── Drag handling for the square + hue strip ─────────────────────────────────
-
-function makeDrag(el, onMove) {
+// onPick gets the pointer position within the element, each axis 0–1.
+function makeDrag(el, onPick) {
 	let dragging = false;
+	const pick = (e) => {
+		const rect = el.getBoundingClientRect();
+		onPick(clamp01((e.clientX - rect.left) / rect.width), clamp01((e.clientY - rect.top) / rect.height));
+		renderPicker();
+		broadcastPreview();
+	};
 	el.addEventListener("pointerdown", (e) => {
 		dragging = true;
 		el.setPointerCapture(e.pointerId);
-		onMove(e);
+		pick(e);
 	});
 	el.addEventListener("pointermove", (e) => {
-		if (dragging) onMove(e);
+		if (dragging) pick(e);
 	});
 	const end = () => {
 		if (!dragging) return;
@@ -199,23 +157,13 @@ function makeDrag(el, onMove) {
 	el.addEventListener("pointercancel", end);
 }
 
-function onSvMove(e) {
-	const rect = svArea.getBoundingClientRect();
-	hsv.s = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-	hsv.v = 1 - clamp((e.clientY - rect.top) / rect.height, 0, 1);
-	renderPicker();
-	broadcastPreview();
-}
-
-function onHueMove(e) {
-	const rect = hueArea.getBoundingClientRect();
-	hsv.h = clamp((e.clientX - rect.left) / rect.width, 0, 1) * 360;
-	renderPicker();
-	broadcastPreview();
-}
-
-makeDrag(svArea, onSvMove);
-makeDrag(hueArea, onHueMove);
+makeDrag(svArea, (x, y) => {
+	hsv.s = x;
+	hsv.v = 1 - y;
+});
+makeDrag(hueArea, (x) => {
+	hsv.h = x * 360;
+});
 
 // Editable hex field: live-preview while typing valid values, normalize/commit
 // on blur or Enter.
@@ -241,18 +189,24 @@ hexInput.addEventListener("keydown", (e) => {
 	if (e.key === "Enter") hexInput.blur();
 });
 
-// ── Favorites ─────────────────────────────────────────────────────────────────
+function addFavButton(className, label, onClick) {
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = className;
+	button.title = label;
+	button.setAttribute("aria-label", label);
+	button.addEventListener("click", onClick);
+	favRow.appendChild(button);
+	return button;
+}
 
 function renderFavorites() {
 	favRow.replaceChildren();
 	for (const hex of favorites) {
-		const swatch = document.createElement("button");
-		swatch.type = "button";
-		swatch.className = "fav-swatch";
+		const swatch = addFavButton("fav-swatch", hex.toUpperCase(), () => {
+			if (setFromHex(hex)) persistCurrent();
+		});
 		swatch.style.backgroundColor = hex;
-		swatch.title = hex.toUpperCase();
-		swatch.setAttribute("aria-label", hex.toUpperCase());
-		swatch.addEventListener("click", () => applyColor(hex));
 
 		const remove = document.createElement("span");
 		remove.className = "fav-remove";
@@ -261,84 +215,59 @@ function renderFavorites() {
 		remove.setAttribute("aria-hidden", "true");
 		remove.addEventListener("click", (e) => {
 			e.stopPropagation();
-			removeFavorite(hex);
+			setFavorites(favorites.filter((c) => c.toLowerCase() !== hex.toLowerCase()));
 		});
-
 		swatch.appendChild(remove);
-		favRow.appendChild(swatch);
 	}
-
 	if (favorites.length < MAX_FAVS) {
-		const add = document.createElement("button");
-		add.type = "button";
-		add.className = "fav-add";
-		add.textContent = "+";
-		add.title = "Save current color";
-		add.setAttribute("aria-label", "Save current color");
-		add.addEventListener("click", addCurrentFavorite);
-		favRow.appendChild(add);
+		addFavButton("fav-add", "Save current color", addCurrentFavorite).textContent = "+";
 	}
 }
 
-function saveFavorites() {
-	save({ [FAV_KEY]: favorites });
+function setFavorites(colors) {
+	favorites = colors;
+	save({ favoriteColors: favorites });
+	renderFavorites();
 }
 
 function addCurrentFavorite() {
-	const hex = currentHex().toLowerCase();
-	if (favorites.length >= MAX_FAVS) return;
-	if (favorites.some((c) => c.toLowerCase() === hex)) return;
-	favorites = [...favorites, hex];
-	saveFavorites();
-	renderFavorites();
+	const hex = currentHex();
+	if (!favorites.some((c) => c.toLowerCase() === hex)) setFavorites([...favorites, hex]);
 }
-
-function removeFavorite(hex) {
-	favorites = favorites.filter((c) => c.toLowerCase() !== hex.toLowerCase());
-	saveFavorites();
-	renderFavorites();
-}
-
-// ── Wiring ────────────────────────────────────────────────────────────────────
 
 toggle.addEventListener("change", () => {
 	const isNight = toggle.checked;
 	artworkToggle.disabled = !isNight;
-	save({ [NIGHT_KEY]: isNight });
+	save({ nightMode: isNight });
 	broadcast({ nightMode: isNight });
 });
 
 artworkToggle.addEventListener("change", () => {
-	save({ [NIGHT_ASSETS_KEY]: artworkToggle.checked });
+	save({ nightAssets: artworkToggle.checked });
 });
 
 resetColor.addEventListener("click", () => {
 	// Show the native-green swatch in the picker, but store/broadcast the sentinel
 	// so the content script drops the override entirely (vanilla buttons).
 	setFromHex(DEFAULT_SWATCH);
-	save({ [COLOR_KEY]: DEFAULT_STATE });
+	save({ purpleButtonColor: DEFAULT_STATE });
 	broadcast({ buttonColor: DEFAULT_STATE });
 });
 
-// ── Initial load ──────────────────────────────────────────────────────────────
-
 chrome.storage.local
-	.get({ [NIGHT_KEY]: true, [NIGHT_ASSETS_KEY]: true, [COLOR_KEY]: DEFAULT_STATE, [FAV_KEY]: null })
+	.get({ nightMode: true, nightAssets: true, purpleButtonColor: DEFAULT_STATE, favoriteColors: null })
 	.then((res) => {
-		toggle.checked = res[NIGHT_KEY] !== false;
-		artworkToggle.checked = res[NIGHT_ASSETS_KEY] !== false;
+		toggle.checked = res.nightMode !== false;
+		artworkToggle.checked = res.nightAssets !== false;
 		artworkToggle.disabled = !toggle.checked;
-		// An unreadable stored color shows the default swatch, not black.
-		if (res[COLOR_KEY] === DEFAULT_STATE || !setFromHex(res[COLOR_KEY])) {
-			setFromHex(DEFAULT_SWATCH);
-		}
+		// The default state, or an unreadable stored color, shows the default swatch.
+		if (!setFromHex(res.purpleButtonColor)) setFromHex(DEFAULT_SWATCH);
 		// Drop anything in the favorites list that isn't a #rrggbb color, so one
 		// bad entry can't stop the strip (and its "+" button) from rendering.
-		const stored = Array.isArray(res[FAV_KEY])
-			? res[FAV_KEY].filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
-			: null;
-		favorites = stored ?? [...SEED_FAVS];
-		if (res[FAV_KEY] === null) saveFavorites();
+		favorites = Array.isArray(res.favoriteColors)
+			? res.favoriteColors.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
+			: SEED_FAVS;
+		if (res.favoriteColors === null) save({ favoriteColors: favorites });
 		renderFavorites();
 	})
 	.catch((error) => console.error("Travian Dark Mode: could not load settings", error))

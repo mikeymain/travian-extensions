@@ -1,6 +1,4 @@
-/* Rank Tracker 5.0 — popup stylesheet (dark scoreboard) */
-
-/* ── Tokens ─────────────────────────────────────────────────────────── */
+/* Tokens */
 :root {
 	color-scheme: dark;
 
@@ -45,7 +43,7 @@
 	--focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 
-/* ── Base ───────────────────────────────────────────────────────────── */
+/* Base */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow: hidden; }
 
@@ -78,7 +76,7 @@ svg {
 	stroke-linejoin: round;
 }
 
-/* ── Top bar ────────────────────────────────────────────────────────── */
+/* Top bar */
 .topbar {
 	display: flex;
 	align-items: center;
@@ -88,9 +86,8 @@ svg {
 	border-bottom: 1px solid var(--line);
 }
 
-.brand { display: flex; align-items: center; gap: 7px; margin-right: 4px; }
+.brand { display: flex; margin-right: 4px; }
 .brand-mark { width: 18px; height: 18px; color: var(--accent); stroke-width: 2.4; }
-.brand-name { font: 600 15px/1 var(--font-num); letter-spacing: 0.08em; text-transform: uppercase; }
 
 .meta-chip {
 	padding: 3px 8px;
@@ -141,7 +138,7 @@ svg {
 
 .topbar-actions { display: flex; gap: 2px; }
 
-/* ── Language menu ──────────────────────────────────────────────────── */
+/* Language menu */
 .lang-wrap { margin-inline-start: auto; }
 .status:not(:has(.status-text:empty)) + .lang-wrap { margin-inline-start: 0; }
 
@@ -156,16 +153,19 @@ svg {
 .lang-code { font: 600 11px/1 var(--font-num); letter-spacing: 0.06em; }
 .lang-btn:has(+ .lang-menu:popover-open) { background: var(--surface-2); color: var(--text); }
 
-.lang-menu {
-	inset: 44px 10px auto auto;
-	margin: 0;
-	min-width: 140px;
-	padding: 4px;
+.lang-menu, .metric-picker, .group-form, .compare-box, .tiers-dialog {
 	border: 1px solid var(--line-strong);
 	border-radius: var(--radius-lg);
 	background: var(--surface);
 	color: var(--text);
 	box-shadow: var(--shadow-pop);
+}
+
+.lang-menu {
+	inset: 44px 10px auto auto;
+	margin: 0;
+	min-width: 140px;
+	padding: 4px;
 }
 
 @supports (anchor-name: --a) {
@@ -198,9 +198,9 @@ svg {
 	.lang-item:hover { background: var(--surface-2); color: var(--text); }
 }
 
-/* ── Buttons ────────────────────────────────────────────────────────── */
+/* Buttons */
 .icon-btn, .ghost-btn, .seg-btn, .tab, .chip-metric, .group-chip-name, .group-chip-x { -webkit-tap-highlight-color: transparent; transition-property: transform, background-color, color, border-color, opacity; transition-duration: var(--dur-fast); transition-timing-function: var(--ease-out); }
-.icon-btn:active, .ghost-btn:active, .seg-btn:active, .chip-metric:active, .group-chip-name:active { transform: scale(0.97); }
+.icon-btn:active, .ghost-btn:active, .seg-btn:active, .group-chip-name:active, .primary-btn:active { transform: scale(0.97); }
 
 .icon-btn {
 	position: relative;
@@ -234,15 +234,14 @@ svg {
 	.ghost-btn:hover { border-color: var(--accent); color: var(--text); }
 	.tab:hover { color: var(--text); }
 	.seg-btn[aria-pressed="false"]:hover { color: var(--text); }
-	.chip-metric:hover { border-color: var(--line-strong); opacity: 1; }
 	.metrics tbody tr.row:not(.is-skeleton):hover { background: rgba(255, 244, 225, 0.03); }
 	.group-chip-name:hover { color: var(--text); }
 	.group-chip-x:hover { color: var(--down); }
 }
 
-/* ── Tabs ───────────────────────────────────────────────────────────── */
+/* Tabs */
 .tabs {
-	--tab-x: 0px;
+	--tab-x: 10px;
 	--tab-w: 64px;
 	position: relative;
 	align-self: stretch;
@@ -272,12 +271,13 @@ svg {
 	height: 2px;
 	border-radius: 2px;
 	background: var(--accent);
-	transform: translateX(calc(var(--tab-x) + 10px));
+	transform: translateX(var(--tab-x));
 	transition: transform var(--dur) var(--ease-out);
 }
 
-/* ── Views ──────────────────────────────────────────────────────────── */
-.views { min-width: 0; min-height: 0; position: relative; }
+/* Views */
+/* Popup zoom reduces the layout size inside the fixed browser window. */
+.views { min-width: 0; min-height: 0; position: relative; container-type: size; }
 
 .view {
 	height: 100%;
@@ -288,7 +288,7 @@ svg {
 	gap: 8px;
 }
 
-/* ── Hero (avg rank) ────────────────────────────────────────────────── */
+/* Hero (avg rank) */
 .hero {
 	display: grid;
 	grid-template-columns: auto auto 1fr;
@@ -304,8 +304,7 @@ svg {
 
 .hero[data-empty] .hero-rank, .hero[data-empty] .hero-side, .hero[data-empty] .hero-deltas { opacity: 0.35; }
 .hero-main { display: flex; align-items: center; gap: 12px; }
-.hero-label { writing-mode: vertical-rl; transform: rotate(180deg); }
-.hero-label { color: var(--muted); font: 600 8.5px/1 var(--font-num); letter-spacing: 0.14em; text-transform: uppercase; }
+.hero-label { writing-mode: vertical-rl; transform: rotate(180deg); color: var(--muted); font: 600 8.5px/1 var(--font-num); letter-spacing: 0.14em; text-transform: uppercase; }
 .hero-rank { display: flex; gap: 3px; perspective: 300px; min-height: 44px; }
 
 .flap {
@@ -320,7 +319,6 @@ svg {
 	color: var(--text);
 	font: 600 30px/1 var(--font-num);
 	font-variant-numeric: tabular-nums;
-	transform-origin: 50% 50%;
 	backface-visibility: hidden;
 }
 
@@ -367,7 +365,7 @@ svg {
 .chip-tag { color: var(--faint); font: 600 10px/1 var(--font-num); letter-spacing: 0.1em; text-transform: uppercase; }
 .chip .d-rank { font-size: 14px; }
 
-/* ── Metrics table ──────────────────────────────────────────────────── */
+/* Metrics table */
 .table-wrap {
 	flex: 1;
 	min-height: 0;
@@ -410,7 +408,6 @@ svg {
 .metrics thead th.col-value { width: 130px; }
 .metrics tbody tr.group-row th { height: 22px; padding: 4px 14px 2px; text-align: start; border-bottom: 1px solid var(--line); }
 .group-name { color: var(--accent); font: 600 11px/1 var(--font-num); letter-spacing: 0.14em; text-transform: uppercase; }
-.group-meta { margin-left: 10px; color: var(--faint); font: 11px/1 var(--font-num); }
 .metrics tr.row { transition: background-color var(--dur-fast) ease; }
 .metrics tr.row > * { height: 28px; padding: 2px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .metrics tbody:last-child tr.row:last-child > * { border-bottom: 0; }
@@ -435,9 +432,6 @@ svg {
 	border: 0;
 	border-radius: 4px;
 	background: none;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
 }
 .metrics tr.row--parent { cursor: pointer; }
 .metric-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -454,7 +448,6 @@ svg {
 .metrics tr.row--part .metric { padding-left: 32px !important; }
 .metrics tr.row--part .metric-name { color: var(--muted); font-size: 12px; }
 .metrics tr.row--part .value-main { font-size: 12px; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .metric-caret { transition: none; } }
 
 /* Dense rows: set by fitMetricsTable() when expanded breakdowns overflow. */
 .metrics.is-dense tr.row > * { height: 24px; padding: 1px 8px; }
@@ -480,11 +473,10 @@ td.rank { text-align: center; }
 }
 
 .rank-badge.is-immortal { box-shadow: inset 3px 0 0 var(--tier), 0 0 10px color-mix(in srgb, var(--tier) 55%, transparent); color: color-mix(in srgb, var(--tier) 55%, #fff); }
-.rank-badge.is-top10 { color: var(--accent-ink); box-shadow: none; background: linear-gradient(100deg, var(--accent) 25%, #fff3cf 45%, var(--accent) 65%) 0 0 / 250% 100%; animation: sheen 2.4s linear infinite; }
+.rank-badge.is-top10 { color: var(--accent-ink); box-shadow: none; }
+.rank-badge.is-top10, .tier-item.is-top10 .swatch { background: linear-gradient(100deg, var(--accent) 25%, #fff3cf 45%, var(--accent) 65%) 0 0 / 250% 100%; animation: sheen 2.4s linear infinite; }
 td.value { text-align: right; white-space: nowrap; }
-.value-main, .value-sub { display: block; overflow: hidden; text-overflow: ellipsis; }
-.value-main { font: 500 13px/1.2 var(--font-num); }
-.value-sub { color: var(--faint); font: 10.5px/1.2 var(--font-num); }
+.value-main { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 13px/1.2 var(--font-num); }
 td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num); }
 .d-rank, .d-val { display: block; font-variant-numeric: tabular-nums; }
 .d-rank { font-size: 12px; line-height: 1.25; font-weight: 600; }
@@ -509,24 +501,22 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 .state-msg { margin: 0; color: var(--muted); text-wrap: pretty; }
 .state-msg[data-kind="error"] { color: var(--down); }
 
-/* ── History toolbar ────────────────────────────────────────────────── */
+/* History toolbar */
 .hist-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .metric-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; flex: 1 0 100%; }
 #seg-mode { margin-left: auto; }
 .filters-btn { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .view-hist:has(.metric-picker:popover-open) .filters-btn { background: var(--accent); color: var(--accent-ink); }
-.metric-actions .group-bar { padding-left: 8px; border-left: 1px solid var(--line); }
 
 /* Each time control is one pill: a label cell followed by evenly sized options. */
-.time-group {
+.seg, .time-group {
 	display: flex;
-	align-items: center;
-	flex: 1 1 auto;
 	padding: 2px;
 	border-radius: 8px;
 	background: var(--surface-2);
 	box-shadow: inset 0 0 0 1px var(--line);
 }
+.time-group { align-items: center; flex: 1 1 auto; }
 .time-label {
 	flex: none;
 	padding: 0 10px 0 8px;
@@ -540,15 +530,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	white-space: nowrap;
 }
 .time-group .seg { flex: 1; min-width: 0; padding: 0; background: none; box-shadow: none; }
-.time-group .seg-btn { flex: 1 1 auto; height: 24px; padding: 0 6px; }
-
-.seg {
-	display: inline-flex;
-	padding: 2px;
-	border-radius: 8px;
-	background: var(--surface-2);
-	box-shadow: inset 0 0 0 1px var(--line);
-}
+.time-group .seg-btn { flex: 1 1 auto; padding: 0 6px; }
 
 .seg-btn {
 	height: 24px;
@@ -562,8 +544,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 }
 
 .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
-.group-bar { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
-.metric-actions .group-list { min-width: 0; flex: 0 1 auto; }
+.group-bar { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 8px; border-left: 1px solid var(--line); }
 
 .group-list {
 	display: flex;
@@ -614,7 +595,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 }
 .group-chip:hover .group-chip-x,
 .group-chip:focus-within .group-chip-x { opacity: 1; }
-.view-hist { position: relative; anchor-name: --graph-view; }
+.view-hist { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); anchor-name: --graph-view; }
 
 .primary-btn {
 	height: 28px;
@@ -628,7 +609,6 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease;
 }
 
-.primary-btn:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .primary-btn:hover { background: var(--accent-strong); } }
 
 .group-form {
@@ -639,10 +619,8 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	display: flex;
 	gap: 6px;
 	padding: 8px;
-	border: 1px solid var(--line-strong);
 	border-radius: var(--radius-md);
 	background: var(--surface-2);
-	box-shadow: var(--shadow-pop);
 	transform-origin: top right;
 	transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
 	@starting-style { opacity: 0; transform: translateY(-4px) scale(0.98); }
@@ -661,7 +639,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 .group-form input:focus-visible { border-color: var(--accent); }
 .group-form input::placeholder { color: var(--faint); }
 
-/* ── Metric picker ──────────────────────────────────────────────────── */
+/* Metric picker */
 .metric-picker {
 	position-anchor: --graph-view;
 	inset: auto;
@@ -671,11 +649,6 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	translate: -50% -50%;
 	max-width: min(744px, calc(100cqw - 24px));
 	padding: 8px;
-	border: 1px solid var(--line-strong);
-	border-radius: var(--radius-lg);
-	background: var(--surface);
-	color: var(--text);
-	box-shadow: var(--shadow-pop);
 }
 
 .metric-picker:popover-open {
@@ -709,7 +682,6 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 .chip-label { overflow: hidden; text-overflow: ellipsis; }
 .chip-metric[aria-pressed="false"] { color: var(--faint); }
 .chip-metric[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 10%, transparent); }
-.chip-metric:active { transform: none; }
 .chip-metric .swatch { width: 8px; height: 8px; }
 .chip-metric[aria-pressed="false"] .swatch { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
 .chip-metric[data-dash="1"] .swatch { background: transparent; box-shadow: none; border: 1.5px dashed var(--c); }
@@ -724,7 +696,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	background: var(--c, var(--muted));
 }
 
-/* ── Chart ──────────────────────────────────────────────────────────── */
+/* Chart */
 .chart-wrap {
 	position: relative;
 	min-height: 0;
@@ -749,12 +721,10 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	min-width: 220px;
 	max-width: 300px;
 	padding: 10px 12px;
-	border: 1px solid var(--line-strong);
 	border-radius: var(--radius-md);
 	background: color-mix(in srgb, var(--surface-2) 78%, transparent);
 	-webkit-backdrop-filter: blur(10px) saturate(1.2);
 	backdrop-filter: blur(10px) saturate(1.2);
-	box-shadow: var(--shadow-pop);
 	pointer-events: none;
 	opacity: 0;
 	transform: translateY(-4px);
@@ -819,16 +789,11 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	text-wrap: balance;
 }
 
-/* ── Tiers dialog ───────────────────────────────────────────────────── */
+/* Tiers dialog */
 .tiers-dialog {
 	width: 320px;
 	padding: 16px;
-	border: 1px solid var(--line-strong);
-	border-radius: var(--radius-lg);
 	background: var(--surface-2);
-	color: var(--text);
-	box-shadow: var(--shadow-pop);
-	opacity: 1;
 	transform: scale(1);
 	transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), overlay var(--dur) allow-discrete, display var(--dur) allow-discrete;
 }
@@ -873,11 +838,10 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 .tier-item:nth-child(odd) { background: rgba(255, 244, 225, 0.025); }
 .tier-name { color: var(--text); font: 600 13px/1 var(--font-num); text-transform: capitalize; }
 .tier-range { color: var(--muted); font: 12px/1 var(--font-num); font-variant-numeric: tabular-nums; }
-.tier-item.is-top10 .swatch { background: linear-gradient(100deg, var(--accent) 25%, #fff3cf 45%, var(--accent) 65%) 0 0 / 250% 100%; animation: sheen 2.4s linear infinite; }
 .tier-item.is-top10 .tier-name { color: var(--accent-strong); }
 .tiers-dialog .ghost-btn { display: block; margin-left: auto; }
 
-/* ── Keyframes ──────────────────────────────────────────────────────── */
+/* Keyframes */
 @keyframes flap-flip {
 	0% { transform: rotateX(0deg); opacity: 1; }
 	45% { transform: rotateX(-88deg); opacity: 0.55; }
@@ -900,7 +864,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	50% { opacity: 0.35; }
 }
 
-/* ── Reduced motion ─────────────────────────────────────────────────── */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
 	.flap.is-flipping,
 	.rank-badge.is-top10,
@@ -918,22 +882,13 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 		transform: none;
 	}
 
-	.tabs-indicator {
-		transition: none;
-	}
+	.metric-caret, .tabs-indicator { transition: none; }
 
-	.icon-btn:active,
-	.ghost-btn:active,
-	.seg-btn:active,
-	.chip-metric:active,
-	.group-chip-name:active {
+	.icon-btn:active, .ghost-btn:active, .seg-btn:active, .group-chip-name:active {
 		transform: none;
 	}
 }
 
-/* Popup zoom reduces the layout size inside the fixed browser window. */
-.views { container-type: size; }
-.view-hist:not([hidden]) { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 @container (max-width: 620px) {
 	.metric-picker:popover-open { grid-template-columns: repeat(2, max-content); }
 }

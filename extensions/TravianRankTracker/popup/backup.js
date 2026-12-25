@@ -1,9 +1,4 @@
-/**
- * Rank Tracker popup — backup export and restore.
- *
- * Depends on globals from format.js (`api`, `setStatus`) and utils.js
- * (`isTravianOrigin`).
- */
+/* Backup export and restore. */
 
 /**
  * Throw when `data` is not a valid tracker backup. Every stored key that the
@@ -71,7 +66,7 @@ async function exportBackup() {
 			const a = Object.assign(document.createElement("a"), { href: blobUrl, download: filename });
 			document.body.appendChild(a);
 			a.click();
-			document.body.removeChild(a);
+			a.remove();
 			URL.revokeObjectURL(blobUrl);
 		}
 	} catch {
@@ -85,7 +80,7 @@ async function exportBackup() {
  */
 async function openRestorePicker() {
 	const currentTab = await api.tabs.getCurrent();
-	if (currentTab) document.getElementById("file-input")?.click();
+	if (currentTab) document.getElementById("file-input").click();
 	else api.tabs.create({ url: api.runtime.getURL("popup.html?action=import") });
 }
 
@@ -103,15 +98,13 @@ async function applyBackup(data) {
 	}
 
 	validateBackup(data);
-	for (const [key, value] of Object.entries(data)) {
-		if (key.startsWith("history_")) value.sort((a, b) => a.timestamp - b.timestamp);
-	}
-	for (const key of Object.keys(data)) if (key.startsWith("raidIncome_")) delete data[key];
-	// Restored servers count as active now, so old stamps in the backup do not
-	// get them deleted by the next idle-server prune.
-	const now = Date.now();
 	for (const key of Object.keys(data)) {
-		if (key.startsWith("history_")) data[`lastActive_${key.slice("history_".length)}`] = now;
+		if (key.startsWith("raidIncome_")) delete data[key];
+		if (!key.startsWith("history_")) continue;
+		data[key].sort((a, b) => a.timestamp - b.timestamp);
+		// Restored servers count as active now, so old stamps in the backup do not
+		// get them deleted by the next idle-server prune.
+		data[key.replace("history_", "lastActive_")] = Date.now();
 	}
 
 	let cancelled = false;
@@ -158,7 +151,6 @@ function onRestoreFile(e) {
 	reader.readAsText(file);
 }
 
-/** Wire the export and import buttons and the hidden file input. */
 function initBackupRestore() {
 	document.getElementById("btn-backup")?.addEventListener("click", exportBackup);
 	document.getElementById("btn-restore")?.addEventListener("click", openRestorePicker);

@@ -45,8 +45,7 @@ function readSavedLang() {
 
 /** Best supported match for the browser language, or "en". */
 function detectBrowserLang() {
-	const raw = typeof navigator !== "undefined" ? navigator.language : "";
-	const primary = String(raw || "").toLowerCase().split(/[-_]/)[0];
+	const primary = String(globalThis.navigator?.language).toLowerCase().split(/[-_]/)[0];
 	return isI18nLang(primary) ? primary : "en";
 }
 
@@ -54,25 +53,11 @@ function detectBrowserLang() {
 const I18N_CURRENT = readSavedLang() || detectBrowserLang();
 
 /**
- * Active UI language code, for locale-aware formatting.
- *
- * @returns {string}
- */
-function uiLocale() {
-	return I18N_CURRENT;
-}
-
-/**
  * Translate an English UI string, substituting `{name}` placeholders.
  * Unknown keys fall back to the English text.
- *
- * @param {string} key - Exact English text.
- * @param {Object<string, string|number>} [vars] - Placeholder values.
- * @returns {string}
  */
 function t(key, vars) {
-	const dict = I18N_DICTS[I18N_CURRENT];
-	const text = dict && Object.hasOwn(dict, key) && dict[key] ? dict[key] : key;
+	const text = I18N_DICTS[I18N_CURRENT]?.[key] || key;
 	if (!vars) return text;
 	return text.replace(/\{(\w+)\}/g, (match, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : match));
 }
@@ -85,31 +70,23 @@ const I18N_ATTRS = [
 ];
 
 /**
- * Translate every marked element under `root`: `data-i18n` sets the text,
+ * Translate every marked element: `data-i18n` sets the text,
  * `data-i18n-title` / `-aria` / `-placeholder` set the matching attribute.
  * The attribute value is the English key.
- *
- * @param {ParentNode} [root=document]
  */
-function applyI18n(root = document) {
-	if (!root?.querySelectorAll) return;
-	for (const el of root.querySelectorAll("[data-i18n]")) {
+function applyI18n() {
+	for (const el of document.querySelectorAll("[data-i18n]")) {
 		el.textContent = t(el.getAttribute("data-i18n"));
 	}
 	for (const [marker, attr] of I18N_ATTRS) {
-		for (const el of root.querySelectorAll(`[${marker}]`)) {
+		for (const el of document.querySelectorAll(`[${marker}]`)) {
 			el.setAttribute(attr, t(el.getAttribute(marker)));
 		}
 	}
 }
 
-/**
- * Save the language and reload the popup so every string re-renders.
- *
- * @param {string} code
- */
+/** Save the language and reload the popup so every string re-renders. */
 function setUiLang(code) {
-	if (!isI18nLang(code)) return;
 	try {
 		localStorage.setItem(I18N_STORAGE_KEY, code);
 	} catch {
@@ -130,20 +107,17 @@ function applyDocumentLang() {
 function initLanguageMenu() {
 	const button = document.getElementById("btn-lang");
 	const menu = document.getElementById("lang-menu");
-	if (!button || !menu) return;
-	const code = button.querySelector(".lang-code");
-	if (code) code.textContent = I18N_CURRENT.toUpperCase();
+	button.querySelector(".lang-code").textContent = I18N_CURRENT.toUpperCase();
 
 	const items = I18N_LANGS.map((lang) => {
-		const item = document.createElement("button");
+		const item = h("button", "lang-item", lang.name);
+		const isCurrent = lang.code === I18N_CURRENT;
 		item.type = "button";
-		item.className = "lang-item";
-		item.textContent = lang.name;
 		item.lang = lang.code;
-		item.setAttribute("aria-pressed", String(lang.code === I18N_CURRENT));
-		if (lang.code === I18N_CURRENT) item.setAttribute("aria-current", "true");
+		item.setAttribute("aria-pressed", String(isCurrent));
+		if (isCurrent) item.setAttribute("aria-current", "true");
 		item.addEventListener("click", () => {
-			if (lang.code === I18N_CURRENT) menu.hidePopover();
+			if (isCurrent) menu.hidePopover();
 			else setUiLang(lang.code);
 		});
 		return item;

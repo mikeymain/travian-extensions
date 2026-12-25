@@ -27,21 +27,17 @@
 				api,
 				origin,
 				storageKey,
-				true,       // returnOnly — no extra fetchTop10 request
-				false,      // weekly = false for general/overview pages
+				true, // returnOnly — no extra fetchTop10 request
 			);
-			if (merged) await saveToHistory(merged, api, storageKey);
+			await saveToHistory(merged, api, storageKey);
 		}
 
 		if (/\/statistics\/player\/top10/.test(path)) {
 			const existing = (await api.storage.local.get(latestKey))[latestKey] || {};
 			const scannedData = parseStatsRobust(html, true);
-			if (scannedData.foundTop10) {
+			if (scannedData.top10.length) {
 				const merged = { ...existing, timestamp: Date.now() };
-				for (const key of WEEKLY_KEYS) delete merged[key];
-				merged.top10 = scannedData.top10List;
-				merged.weeklyTimestamp = merged.timestamp;
-				mergeFields(merged, scannedData, WEEKLY_KEYS);
+				setWeekly(merged, scannedData);
 				await saveToHistory(merged, api, storageKey);
 			}
 		}

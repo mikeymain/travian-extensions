@@ -12,8 +12,8 @@
 				padding: 15px;
 				font-family: "Verdana", sans-serif;
 				text-align: center;
-				background-color: #1a1a1a; /* Dark Background */
-				color: #e0e0e0; /* Light Text */
+				background-color: #1a1a1a;
+				color: #e0e0e0;
 			}
 
 			h1 {
@@ -25,7 +25,6 @@
 				letter-spacing: 1px;
 			}
 
-			/* --- Toggle Switch Styling --- */
 			.switch {
 				position: relative;
 				display: inline-block;
@@ -42,11 +41,8 @@
 			.slider {
 				position: absolute;
 				cursor: pointer;
-				top: 0;
-				left: 0;
-				right: 0;
-				bottom: 0;
-				background-color: #444; /* Dark gray for "OFF" state */
+				inset: 0;
+				background-color: #444;
 				transition: 0.4s;
 				border-radius: 34px;
 			}
@@ -58,12 +54,11 @@
 				width: 26px;
 				left: 4px;
 				bottom: 4px;
-				background-color: #e0e0e0; /* Light knob */
+				background-color: #e0e0e0;
 				transition: 0.4s;
 				border-radius: 50%;
 			}
 
-			/* "ON" State - Travian Green */
 			input:checked + .slider {
 				background-color: #71d000;
 			}
@@ -118,23 +113,25 @@
 				cursor: default;
 			}
 
-			/* --- Custom dark color picker --- */
 			.picker {
 				margin-top: 18px;
 				padding-top: 14px;
 				border-top: 1px solid #333;
 			}
 
-			/* Saturation (x) × Value (y) square */
-			.sv-area {
+			.sv-area,
+			.hue-area {
 				position: relative;
 				width: 100%;
+				border: 1px solid #333;
+				touch-action: none;
+			}
+			/* Saturation (x) × Value (y) square */
+			.sv-area {
 				height: 120px;
 				border-radius: 6px;
-				border: 1px solid #333;
 				cursor: crosshair;
 				overflow: hidden;
-				touch-action: none;
 			}
 			.sv-white,
 			.sv-black {
@@ -147,27 +144,25 @@
 			.sv-black {
 				background: linear-gradient(to top, #000, rgba(0, 0, 0, 0));
 			}
-			.sv-thumb {
+			.sv-thumb,
+			.hue-thumb {
 				position: absolute;
-				width: 12px;
-				height: 12px;
-				border-radius: 50%;
 				border: 2px solid #fff;
 				box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
 				transform: translate(-50%, -50%);
 				pointer-events: none;
 			}
+			.sv-thumb {
+				width: 12px;
+				height: 12px;
+				border-radius: 50%;
+			}
 
-			/* Hue strip */
 			.hue-area {
-				position: relative;
-				width: 100%;
 				height: 14px;
 				margin-top: 12px;
 				border-radius: 7px;
-				border: 1px solid #333;
 				cursor: pointer;
-				touch-action: none;
 				background: linear-gradient(
 					to right,
 					#f00 0%,
@@ -180,19 +175,12 @@
 				);
 			}
 			.hue-thumb {
-				position: absolute;
 				top: 50%;
 				width: 6px;
 				height: 18px;
 				border-radius: 3px;
-				border: 2px solid #fff;
-				box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
-				background: transparent;
-				transform: translate(-50%, -50%);
-				pointer-events: none;
 			}
 
-			/* Preview + hex readout */
 			.readout {
 				display: flex;
 				align-items: center;
@@ -225,7 +213,6 @@
 				border-color: #71d000;
 			}
 
-			/* --- Favorites --- */
 			.favorites {
 				margin-top: 16px;
 				padding-top: 12px;
@@ -244,14 +231,17 @@
 				flex-wrap: wrap;
 				gap: 6px;
 			}
-			.fav-swatch {
-				position: relative;
+			.fav-swatch,
+			.fav-add {
 				width: 24px;
 				height: 24px;
 				padding: 0;
 				border-radius: 5px;
-				border: 1px solid #444;
 				cursor: pointer;
+			}
+			.fav-swatch {
+				position: relative;
+				border: 1px solid #444;
 			}
 			.fav-swatch:hover {
 				border-color: #888;
@@ -278,16 +268,11 @@
 				display: flex;
 			}
 			.fav-add {
-				width: 24px;
-				height: 24px;
-				padding: 0;
-				border-radius: 5px;
 				border: 1px dashed #777;
 				background: none;
 				color: #888;
 				font-size: 16px;
 				line-height: 1;
-				cursor: pointer;
 				display: flex;
 				align-items: center;
 				justify-content: center;
