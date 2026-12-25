@@ -1,0 +1,70 @@
+{
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "rank-tracker@travian-extensions.mikeymain"
+		}
+	},
+	"manifest_version": 3,
+	"name": "Travian Rank Tracker",
+	"version": "5.2.4",
+	"description": "Tracks weekly Top 10, general rankings and history graphs.",
+	"permissions": [
+		"storage",
+		"activeTab",
+		"scripting",
+		"unlimitedStorage",
+		"downloads",
+		"alarms"
+	],
+	"host_permissions": [
+		"*://*.travian.com/*",
+		"*://*.travian.org/*",
+		"*://*.travian.net/*",
+		"*://*.travian.us/*",
+		"*://*.travian.de/*"
+	],
+	"background": {
+		"service_worker": "background.js",
+		"scripts": ["utils.js", "background.js"]
+	},
+	"action": {
+		"default_popup": "popup.html",
+		"default_title": "Rank Tracker",
+		"default_icon": {
+			"16": "icon16.png",
+			"32": "icon32.png",
+			"48": "icon48.png",
+			"128": "icon128.png"
+		}
+	},
+	"icons": {
+		"16": "icon16.png",
+		"32": "icon32.png",
+		"48": "icon48.png",
+		"128": "icon128.png"
+	},
+	"content_scripts": [
+		{
+			"matches": [
+				"*://*.travian.com/*",
+				"*://*.travian.org/*",
+				"*://*.travian.net/*",
+				"*://*.travian.us/*",
+				"*://*.travian.de/*"
+			],
+			"js": ["server-activity.js"],
+			"run_at": "document_end"
+		},
+		{
+			"matches": [
+				"*://*.travian.com/statistics/*",
+				"*://*.travian.org/statistics/*",
+				"*://*.travian.net/statistics/*",
+				"*://*.travian.us/statistics/*",
+				"*://*.travian.de/statistics/*"
+			],
+			"js": ["utils.js", "stats-collector.js"],
+			"run_at": "document_end"
+		}
+	]
+}

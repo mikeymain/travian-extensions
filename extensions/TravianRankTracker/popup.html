@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title data-i18n="Rank Tracker">Rank Tracker</title>
+		<link rel="stylesheet" href="popup.css" />
+		<script src="chart.js"></script>
+		<script src="utils.js"></script>
+		<script src="popup/i18n.js"></script>
+		<script src="popup/i18n/de.js"></script>
+		<script src="popup/i18n/ar.js"></script>
+		<script src="popup/i18n/tr.js"></script>
+		<script src="popup/i18n/ru.js"></script>
+		<script src="popup/i18n/es.js"></script>
+		<script src="popup/i18n/pt.js"></script>
+		<script src="popup/i18n/pl.js"></script>
+		<script src="popup/i18n/fr.js"></script>
+		<script src="popup/i18n/it.js"></script>
+		<script src="popup/format.js"></script>
+		<script src="popup/now-view.js"></script>
+		<script src="popup/metrics.js"></script>
+		<script src="popup/history-view.js"></script>
+		<script src="popup/backup.js"></script>
+		<script src="popup/app.js"></script>
+	</head>
+	<body>
+		<header class="topbar">
+			<div class="brand">
+				<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13h4v7M10 20V6h4v14M16 20v-9h4v9" /></svg>
+			</div>
+			<nav class="tabs" role="tablist" aria-label="Views" data-i18n-aria="Views">
+				<button class="tab" id="tab-now" role="tab" type="button" aria-selected="true" aria-controls="view-now" data-i18n="Now">Now</button>
+				<button class="tab" id="tab-hist" role="tab" type="button" aria-selected="false" aria-controls="view-hist" data-i18n="Graph">Graph</button>
+				<span class="tabs-indicator" aria-hidden="true"></span>
+			</nav>
+			<span class="meta-chip" id="players" title="Active players" data-i18n-title="Active players"></span>
+			<span class="meta-chip" id="playtime" title="Time since you joined" data-i18n-title="Time since you joined"></span>
+			<div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+				<span class="status-dot" aria-hidden="true"></span>
+				<span class="status-text" id="status-text"></span>
+			</div>
+			<div class="lang-wrap">
+				<button class="icon-btn lang-btn" id="btn-lang" type="button" popovertarget="lang-menu" title="Language" aria-label="Language" data-i18n-title="Language" data-i18n-aria="Language">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg>
+					<span class="lang-code" aria-hidden="true">EN</span>
+				</button>
+				<div class="lang-menu" id="lang-menu" popover aria-label="Language" data-i18n-aria="Language"></div>
+			</div>
+			<div class="topbar-actions">
+				<button class="icon-btn" id="btn-backup" type="button" title="Export data" aria-label="Export data" data-i18n-title="Export data" data-i18n-aria="Export data">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>
+				</button>
+				<button class="icon-btn" id="btn-restore" type="button" title="Import data" aria-label="Import data" data-i18n-title="Import data" data-i18n-aria="Import data">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 19h14" /></svg>
+				</button>
+				<button class="icon-btn" id="btn-tiers" type="button" title="Rank tiers" aria-label="Rank tiers" data-i18n-title="Rank tiers" data-i18n-aria="Rank tiers">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" /></svg>
+				</button>
+				<input type="file" id="file-input" accept=".json" hidden />
+			</div>
+		</header>
+
+		<main class="views">
+			<section class="view view-now" id="view-now" role="tabpanel" aria-labelledby="tab-now" tabindex="0">
+				<div class="hero" id="hero">
+					<div class="hero-main">
+						<span class="hero-label" data-i18n="Avg rank">Avg rank</span>
+						<div class="hero-rank" id="hero-rank" aria-live="off"></div>
+					</div>
+					<div class="hero-side">
+						<span class="hero-tier" id="hero-tier"></span>
+						<span class="hero-pct" id="hero-pct"></span>
+					</div>
+					<div class="hero-deltas" id="hero-deltas"></div>
+				</div>
+				<div class="table-wrap">
+					<table class="metrics" id="metrics-table">
+						<thead>
+							<tr>
+								<th scope="col" class="col-metric"></th>
+								<th scope="col" class="col-rank" data-i18n="Rank">Rank</th>
+								<th scope="col" class="col-value" data-i18n="Value">Value</th>
+								<th scope="col" class="col-delta">1h</th>
+								<th scope="col" class="col-delta">3h</th>
+								<th scope="col" class="col-delta">1d</th>
+								<th scope="col" class="col-delta">7d</th>
+							</tr>
+						</thead>
+						<tbody id="weekly-body"></tbody>
+						<tbody id="general-body"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="view view-hist" id="view-hist" role="tabpanel" aria-labelledby="tab-hist" tabindex="0" hidden>
+				<div class="hist-toolbar">
+					<div class="metric-actions">
+						<button class="ghost-btn filters-btn" type="button" popovertarget="metric-picker" data-i18n="Filters">Filters</button>
+						<div class="group-bar">
+							<button class="ghost-btn" id="btn-group-none" type="button" data-i18n="Clear">Clear</button>
+							<div class="group-list" id="group-list"></div>
+							<button class="ghost-btn" id="btn-group-save" type="button" data-i18n="Save group">Save group</button>
+						</div>
+						<div class="seg" id="seg-mode" role="group" aria-label="Scale" data-i18n-aria="Scale">
+							<button class="seg-btn" type="button" data-mode="abs" aria-pressed="true" data-i18n="Absolute">Absolute</button>
+							<button class="seg-btn" type="button" data-mode="rate" aria-pressed="false" data-i18n="Per hour">Per hour</button>
+						</div>
+					</div>
+					<div class="time-group">
+						<span class="time-label" id="range-label" data-i18n="Time Interval">Time Interval</span>
+						<div class="seg" id="seg-range" role="group" aria-labelledby="range-label" title="Choose how far back the graph goes. Select the same option again to show all history." data-i18n-title="Choose how far back the graph goes. Select the same option again to show all history.">
+							<button class="seg-btn" type="button" data-h="3" aria-pressed="false">3h</button>
+							<button class="seg-btn" type="button" data-h="6" aria-pressed="false">6h</button>
+							<button class="seg-btn" type="button" data-h="12" aria-pressed="false">12h</button>
+							<button class="seg-btn" type="button" data-h="24" aria-pressed="false">24h</button>
+							<button class="seg-btn" type="button" data-h="48" aria-pressed="false">48h</button>
+							<button class="seg-btn" type="button" data-h="72" aria-pressed="false">72h</button>
+							<button class="seg-btn" type="button" data-h="168" aria-pressed="false">1w</button>
+						</div>
+					</div>
+					<div class="time-group">
+						<span class="time-label" id="filter-label" data-i18n="Average Over">Average Over</span>
+						<div class="seg" id="seg-filter" role="group" aria-labelledby="filter-label" title="Combine readings into one point per selected time period. Choose None/Raw to keep individual readings." data-i18n-title="Combine readings into one point per selected time period. Choose None/Raw to keep individual readings.">
+							<button class="seg-btn" type="button" data-f="all" aria-pressed="true" data-i18n="None/Raw">None/Raw</button>
+							<button class="seg-btn" type="button" data-f="1h" aria-pressed="false">1h</button>
+							<button class="seg-btn" type="button" data-f="3h" aria-pressed="false">3h</button>
+							<button class="seg-btn" type="button" data-f="6h" aria-pressed="false">6h</button>
+							<button class="seg-btn" type="button" data-f="12h" aria-pressed="false">12h</button>
+							<button class="seg-btn" type="button" data-f="24h" aria-pressed="false">24h</button>
+							<button class="seg-btn" type="button" data-f="48h" aria-pressed="false">48h</button>
+							<button class="seg-btn" type="button" data-f="72h" aria-pressed="false">72h</button>
+							<button class="seg-btn" type="button" data-f="1w" aria-pressed="false">1w</button>
+						</div>
+					</div>
+				</div>
+				<form class="group-form" id="group-form" hidden>
+					<input type="text" id="group-name" maxlength="40" placeholder="Group name" aria-label="Group name" data-i18n-placeholder="Group name" data-i18n-aria="Group name" required />
+					<button class="primary-btn" type="submit" data-i18n="Save">Save</button>
+					<button class="ghost-btn" type="button" id="btn-group-cancel" data-i18n="Cancel">Cancel</button>
+				</form>
+				<div class="chart-wrap">
+					<canvas id="rankChart"></canvas>
+					<button class="ghost-btn zoom-reset" id="btn-zoom-reset" type="button" hidden data-i18n="Reset zoom">Reset zoom</button>
+					<div class="compare-box" id="compare-box" data-open="false"></div>
+					<p class="chart-empty" id="chart-empty" hidden data-i18n="No history yet. Open the popup on a Travian tab to record a point.">No history yet. Open the popup on a Travian tab to record a point.</p>
+				</div>
+				<div class="metric-picker" id="metric-picker" popover aria-label="Graph metrics" data-i18n-aria="Graph metrics"></div>
+			</section>
+		</main>
+
+		<dialog class="tiers-dialog" id="tiers-dialog" aria-labelledby="tiers-title">
+			<h2 class="tiers-title" id="tiers-title" data-i18n="Rank tiers">Rank tiers</h2>
+			<ul class="tiers-list" id="tiers-list"></ul>
+			<button class="ghost-btn" id="btn-tiers-close" type="button" data-i18n="Close">Close</button>
+		</dialog>
+	</body>
+</html>
