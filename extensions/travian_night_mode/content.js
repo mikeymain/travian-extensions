@@ -1074,7 +1074,7 @@ td:is(.sel, .subject, .send, .dat),
 #farmListTargetForm > div.targetSelection > div.inputWrapper > label.input.coordinateX.withCustomValidationRenderElement.valid > div.label.pinned,
 #farmListTargetForm > div.targetSelection > div.inputWrapper > label.input.coordinateY.withCustomValidationRenderElement.valid > div.label.pinned,
 #tradeRoutes > div.tradeRouteCollection > form > table > tbody *,
-:is(#top10_offs, #top10_defs, #top10_raiders) > tbody *,
+:is(#top10_offs, #top10_defs, #top10_raiders) > tbody > tr > td,
 #marketplaceOffer > div.merchantsInformation,
 div.reports #reportWrapper .animalReport *,
 #marketplaceSendResources > div > form > div > div > div.targetSelection > div.inputWrapper > label.input.search > div,
@@ -1304,6 +1304,7 @@ div#build table#build_value :is(td, th) {
   color: var(--nm-red) !important;
 }
 
+:is(#top10_offs, #top10_defs, #top10_raiders) > tbody a,
 :is(.playerProfileOverview, .tlw-oasis-sum),
 #crud-raidlist-button > span {
   color: var(--nm-white) !important;
