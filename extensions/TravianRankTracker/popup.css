@@ -706,7 +706,7 @@ td.delta { text-align: right; white-space: nowrap; font-family: var(--font-num);
 	background: var(--surface);
 }
 
-.zoom-reset { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; height: 24px; background: var(--surface-2); }
+.zoom-reset { position: absolute; top: 8px; inset-inline: 0; width: fit-content; margin-inline: auto; z-index: 2; height: 24px; background: var(--surface-2); }
 
 /* Numbers, signs and dates read left to right in every language. */
 :root[dir="rtl"] :is(.hero-rank, .rank-badge, td.value, td.delta, .chip, .cmp-range, .cmp-val, .cmp-rate, .chart-wrap canvas) { direction: ltr; }

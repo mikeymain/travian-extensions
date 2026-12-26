@@ -189,38 +189,37 @@ hexInput.addEventListener("keydown", (e) => {
 	if (e.key === "Enter") hexInput.blur();
 });
 
-function addFavButton(className, label, onClick) {
+function addFavButton(parent, className, label, onClick) {
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = className;
 	button.title = label;
 	button.setAttribute("aria-label", label);
 	button.addEventListener("click", onClick);
-	favRow.appendChild(button);
+	parent.appendChild(button);
 	return button;
 }
 
 function renderFavorites() {
 	favRow.replaceChildren();
 	for (const hex of favorites) {
-		const swatch = addFavButton("fav-swatch", hex.toUpperCase(), () => {
+		const item = document.createElement("span");
+		item.className = "fav-item";
+		favRow.appendChild(item);
+		const swatch = addFavButton(item, "fav-swatch", hex.toUpperCase(), () => {
 			if (setFromHex(hex)) persistCurrent();
 		});
 		swatch.style.backgroundColor = hex;
 
-		const remove = document.createElement("span");
-		remove.className = "fav-remove";
-		remove.textContent = "×";
-		remove.title = "Remove";
-		remove.setAttribute("aria-hidden", "true");
-		remove.addEventListener("click", (e) => {
-			e.stopPropagation();
+		addFavButton(item, "fav-remove", `Remove ${hex.toUpperCase()}`, () => {
+			const index = favorites.indexOf(hex);
 			setFavorites(favorites.filter((c) => c.toLowerCase() !== hex.toLowerCase()));
-		});
-		swatch.appendChild(remove);
+			// The clicked button is gone: keep focus in the row.
+			favRow.querySelectorAll(".fav-swatch, .fav-add")[index].focus();
+		}).textContent = "×";
 	}
 	if (favorites.length < MAX_FAVS) {
-		addFavButton("fav-add", "Save current color", addCurrentFavorite).textContent = "+";
+		addFavButton(favRow, "fav-add", "Save current color", addCurrentFavorite).textContent = "+";
 	}
 }
 
