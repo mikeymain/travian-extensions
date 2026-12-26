@@ -5,6 +5,7 @@ I18N_DICTS.ru = {
 	"Session expired. Log in to Travian, then reopen.": "Ваша сессия истекла. Войдите в Travian и откройте снова.",
 	"Update failed": "Ошибка обновления",
 	"Could not reach the server. Check the Travian tab, then reopen.": "Нет связи с сервером. Проверьте вкладку Travian и откройте снова.",
+	"Sitter: not recorded": "Заместитель: без записи",
 	"Playtime: {duration} · {hours}h": "В игре: {duration} · {hours}h",
 	"Time since you joined": "Время с вашей регистрации",
 	"Top 10": "Топ-10",

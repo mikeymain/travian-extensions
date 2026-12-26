@@ -118,6 +118,13 @@ async function fetchAndRender(serverOrigin, storageKey) {
 		renderNowState("error", t("Session expired. Log in to Travian, then reopen."));
 		return;
 	}
+	if (status === "sitter") {
+		// The own account's last snapshot stays on screen.
+		const message = t("Sitter: not recorded");
+		if (await loadFromStorage(serverOrigin, storageKey) == null) renderNowState("empty", message);
+		setStatus(message, "error");
+		return;
+	}
 	if (status === "fetch_error") {
 		setStatus(t("Update failed"), "error");
 		renderNowState("error", t("Could not reach the server. Check the Travian tab, then reopen."));
@@ -173,10 +180,11 @@ async function updatePlaytime(serverOrigin, allowFetch, tabId = null) {
 				func: () => ({
 					origin: location.origin,
 					now: Date.now(),
+					html: document.documentElement.outerHTML,
 					countdown: document.querySelector('li.infoType_23 .timer[counting="down"]')?.textContent.trim(),
 				}),
 			});
-			protection = page?.result;
+			if (!isSitterPage(page?.result?.html)) protection = page?.result;
 		} catch (_) {
 			// Tabs can navigate or close before the protection countdown is read.
 		}

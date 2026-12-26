@@ -5,6 +5,7 @@ I18N_DICTS.tr = {
 	"Session expired. Log in to Travian, then reopen.": "Oturum sona erdi. Travian'a giriş yapıp yeniden açın.",
 	"Update failed": "Güncelleme başarısız",
 	"Could not reach the server. Check the Travian tab, then reopen.": "Sunucuya ulaşılamadı. Travian sekmesini kontrol edip yeniden açın.",
+	"Sitter: not recorded": "Temsilci: kaydedilmiyor",
 	"Playtime: {duration} · {hours}h": "Oyun süresi: {duration} · {hours}h",
 	"Time since you joined": "Katılımınızdan beri geçen süre",
 	"Top 10": "Top10",

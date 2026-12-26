@@ -5,6 +5,7 @@ I18N_DICTS.ar = {
 	"Session expired. Log in to Travian, then reopen.": "انتهت صلاحية الجلسة. سجّل الدخول إلى Travian ثم أعد الفتح.",
 	"Update failed": "فشل التحديث",
 	"Could not reach the server. Check the Travian tab, then reopen.": "تعذّر الاتصال بالخادم. تحقق من تبويب Travian ثم أعد الفتح.",
+	"Sitter: not recorded": "وكيل: لا يتم التسجيل",
 	"Playtime: {duration} · {hours}h": "مدة اللعب: \u2066{duration} · {hours}h\u2069",
 	"Time since you joined": "الوقت منذ انضمامك",
 	"Top 10": "أفضل 10",

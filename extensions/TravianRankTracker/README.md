@@ -2,7 +2,7 @@
 
 Records player statistics and displays rankings, historical changes and comparison graphs.
 
-**Version 5.2.6 · JavaScript · Manifest V3**
+**Version 5.2.7 · JavaScript · Manifest V3**
 
 [All extensions](../../README.md) · [Privacy policy](../../docs/rank-tracker-privacy.md)
 
@@ -23,6 +23,7 @@ Graph controls wrap within the popup so the full chart and right-hand axis stay 
 - Open Rank Tracker from a game tab to check Playtime against the avatar’s visible Beginner’s Protection countdown. The check supports x1, x2, x3, x5 and x10 worlds. Rank Tracker keeps the existing start when the countdown is missing or an optional extension could explain it.
 - Weekly tables refresh when the popup opens; the Weekly header shows when they were observed. Background collection handles JSON-backed general statistics.
 - Changes and rates account for observed weekly resets; daily bounty resets are handled in History. Absolute charts retain the original period totals.
+- While you play another account as its sitter, nothing is recorded. The popup keeps showing your own last statistics. Graphs leave out readings from a sat account that older versions recorded: at least two General ranks far off from the readings before and after. Saved data and backups keep them.
 - Average rank uses the seven General ranks (Population, Prod / Hour, Prod So Far, CP / Day, CP So Far, Offensive and Defensive Strength) plus weekly PvE and Robbers. Weekly Attack and Defense are excluded.
 - Drag across the graph to compare two points and see the time-weighted average plotted value over that range. Averages keep the plotted units, including /h for raid and PvE counters in Per hour mode.
 - History → Production now plots **Fields**, **Fields + raiding**, **Raiding**, and **Raiding (no animals)** in resources per hour. **Fields** shows field production alone. The raid figures use the same trailing hour as **Now**.

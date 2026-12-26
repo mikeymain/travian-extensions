@@ -77,6 +77,16 @@ function top10Value(snapshot, label) {
 	return item ? cleanSmartNum(item.val) : null;
 }
 
+/**
+ * True while the user plays another account as its sitter. Every game page embeds
+ * `"ownPlayer":{"name":…,"tribeId":…,"isSitter":false,…}` for its village list.
+ *
+ * @param {string} html - Full page HTML.
+ */
+function isSitterPage(html) {
+	return /"ownPlayer":\{(?:[^{}"]|"(?:[^"\\]|\\.)*")*?"isSitter":true/.test(html);
+}
+
 function isTravianOrigin(value) {
 	try {
 		const url = new URL(value);
@@ -363,7 +373,7 @@ async function fetchGameStart(serverOrigin, api) {
 			const res = await fetch(url, { credentials: "include" });
 			if (!res.ok) return null;
 			const text = await res.text();
-			if (text.includes('name="login"')) return null;
+			if (text.includes('name="login"') || isSitterPage(text)) return null;
 			return new DOMParser().parseFromString(text, "text/html");
 		};
 
@@ -518,6 +528,8 @@ async function processHtmlData(
 	returnOnly = false,
 	weekly = false,
 ) {
+	// A sitter sees the other account's statistics: record nothing.
+	if (isSitterPage(html)) throw new Error("sitter");
 	const latestKey = `latest_${serverOrigin}`;
 
 	// Load previous state as the merge baseline
@@ -591,7 +603,7 @@ function grossProdOf(snapshot) {
  *
  * @param {string}  storageKey   - History storage key.
  * @param {boolean} [options.saveToHistory=true] - Whether to add a history point.
- * @returns {Promise<{data: Object|null, status: "ok"|"logged_out"|"fetch_error"}>}
+ * @returns {Promise<{data: Object|null, status: "ok"|"logged_out"|"sitter"|"fetch_error"}>}
  */
 async function fetchAllEndpoints(serverOrigin, api, storageKey, options = {}) {
 	if (!isTravianOrigin(serverOrigin)) return { data: null, status: "fetch_error" };
@@ -614,6 +626,10 @@ async function fetchAllEndpoints(serverOrigin, api, storageKey, options = {}) {
 		if (genText.includes('name="login"')) {
 			await setStatus(false, "logged_out");
 			return { data: null, status: "logged_out" };
+		}
+		if (isSitterPage(genText)) {
+			await setStatus(false, "sitter");
+			return { data: null, status: "sitter" };
 		}
 
 		let mergedData = await processHtmlData(genText, api, serverOrigin, storageKey, true);

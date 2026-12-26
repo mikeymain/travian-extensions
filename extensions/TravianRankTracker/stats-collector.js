@@ -1,4 +1,4 @@
-/* global chrome, processHtmlData, saveToHistory, parseStatsRobust, mergeFields, WEEKLY_KEYS */
+/* global chrome, isSitterPage, processHtmlData, saveToHistory, parseStatsRobust, mergeFields, WEEKLY_KEYS */
 /**
  * Passive stats collector — runs as a content script on Travian statistics
  * pages. Replaces the alarm-driven background fetch with user-initiated
@@ -11,14 +11,16 @@
 	const storageKey = `history_${origin}`;
 	const latestKey = `latest_${origin}`;
 	const api = chrome;
+	const html = document.documentElement.outerHTML;
+
+	// A sitter sees the other account's statistics: record nothing.
+	if (isSitterPage(html)) return;
 
 	// Register this server so the popup knows about it
 	const { serverUrls = [] } = await api.storage.local.get("serverUrls");
 	if (!serverUrls.includes(origin)) {
 		await api.storage.local.set({ serverUrls: [...serverUrls, origin] });
 	}
-
-	const html = document.documentElement.outerHTML;
 
 	try {
 		if (/\/statistics\/(general|player\/overview)/.test(path)) {

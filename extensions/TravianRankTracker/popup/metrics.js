@@ -85,6 +85,45 @@ const RANK_KEYS = [
 	"rankCpSoFar",
 ];
 
+/** General ranks used to spot a sitter's snapshot. */
+const SPIKE_RANK_KEYS = ["rankPop", "rankProd", "rankCp", "rankDef", "rankOff", "rankProdSoFar", "rankCpSoFar"];
+/** Samples on each side that a snapshot is compared with, and how many are needed. */
+const SPIKE_SIDE_SAMPLES = 4;
+const SPIKE_MIN_SAMPLES = 3;
+
+function median(values) {
+	const sorted = values.toSorted((a, b) => a - b);
+	const mid = sorted.length >> 1;
+	return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Leave out snapshots of another account, recorded while sitting before 5.2.7.
+ * There at least two ranks are more than 50% and 10 places off, the same way,
+ * from the samples before and from those after. A real move keeps its new level,
+ * so it never differs from both sides. The newest samples have no "after" yet and stay.
+ *
+ * @param {Array<Object>} points - Points sorted by timestamp.
+ * @returns {Array<Object>} Points without spikes.
+ */
+function dropSitterSpikes(points) {
+	const jump = (value, samples, key) => {
+		const ranks = samples.map((p) => p[key]).filter(Number.isFinite);
+		if (ranks.length < SPIKE_MIN_SAMPLES) return 0;
+		const usual = median(ranks);
+		return Math.abs(value - usual) > Math.max(10, usual / 2) ? Math.sign(value - usual) : 0;
+	};
+	return points.filter((point, i) => {
+		const before = points.slice(Math.max(0, i - SPIKE_SIDE_SAMPLES), i);
+		const after = points.slice(i + 1, i + 1 + SPIKE_SIDE_SAMPLES);
+		const off = SPIKE_RANK_KEYS.filter((key) => {
+			const side = jump(point[key], before, key);
+			return side && side === jump(point[key], after, key);
+		});
+		return off.length < 2;
+	});
+}
+
 /**
  * Copy stored history, sanitise stale fields, add derived resource fields and
  * unwrap reset counters into `*Total` keys. The stored objects are not mutated.
@@ -93,7 +132,7 @@ const RANK_KEYS = [
  * @returns {Array<Object>} New sorted points.
  */
 function prepareHistory(hist) {
-	const points = (hist || []).map((item) => {
+	let points = (hist || []).map((item) => {
 		const point = { ...item, rankAvg: calcAvgRank(item) };
 		if (point.valProd != null || point.pointsProd != null) point.valProd = grossProdOf(point);
 		if (point.valRob > 100_000_000_000) point.valRob = null;
@@ -104,6 +143,7 @@ function prepareHistory(hist) {
 	// Unwrap counters before aggregation/interpolation so reset drops never
 	// become negative rates or comparison deltas. Keep absolute charts raw.
 	points.sort((a, b) => a.timestamp - b.timestamp);
+	points = dropSitterSpikes(points);
 	for (const key of ["valRob", "valPve", "valBounty"]) {
 		const totals = counterTotals(points, (point) => point[key]);
 		points.forEach((point, i) => { point[`${key}Total`] = totals[i]; });

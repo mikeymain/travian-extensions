@@ -5,6 +5,7 @@ I18N_DICTS.fr = {
 	"Session expired. Log in to Travian, then reopen.": "Session expirée. Connectez-vous à Travian, puis rouvrez.",
 	"Update failed": "Échec de l’actualisation",
 	"Could not reach the server. Check the Travian tab, then reopen.": "Serveur injoignable. Vérifiez l’onglet Travian, puis rouvrez.",
+	"Sitter: not recorded": "Co-gestionnaire : non enregistré",
 	"Playtime: {duration} · {hours}h": "Jeu : {duration} · {hours}h",
 	"Time since you joined": "Temps depuis votre inscription",
 	"Top 10": "Top 10",
