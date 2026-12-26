@@ -95,7 +95,7 @@ I18N_DICTS.pt = {
 	"Overview": "Vista geral",
 	"Production": "Produção",
 	"Culture": "Cultura",
-	"Military": "Militar",
+	"Troops": "Tropas",
 	"Ranks": "Posições",
 	"Average rank": "Posição média",
 	"Offensive Strength Rank": "Posição em força de ataque",

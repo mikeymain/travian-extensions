@@ -95,7 +95,7 @@ I18N_DICTS.tr = {
 	"Overview": "Genel Bakış",
 	"Production": "Üretim",
 	"Culture": "Kültür",
-	"Military": "Askeri",
+	"Troops": "Askerler",
 	"Ranks": "Sıralar",
 	"Average rank": "Ortalama sıra",
 	"Offensive Strength Rank": "Saldırı gücü sıralaması",

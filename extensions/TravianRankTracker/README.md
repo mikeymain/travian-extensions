@@ -2,7 +2,7 @@
 
 Records player statistics and displays rankings, historical changes and comparison graphs.
 
-**Version 5.2.7 · JavaScript · Manifest V3**
+**Version 5.2.8 · JavaScript · Manifest V3**
 
 [All extensions](../../README.md) · [Privacy policy](../../docs/rank-tracker-privacy.md)
 

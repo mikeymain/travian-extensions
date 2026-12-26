@@ -95,7 +95,7 @@ I18N_DICTS.de = {
 	"Overview": "Übersicht",
 	"Production": "Produktion",
 	"Culture": "Kultur",
-	"Military": "Militär",
+	"Troops": "Truppen",
 	"Ranks": "Ränge",
 	"Average rank": "Durchschnittsrang",
 	"Offensive Strength Rank": "Rang Offensivstärke",

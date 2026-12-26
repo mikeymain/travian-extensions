@@ -54,7 +54,7 @@ const METRIC_GROUPS = [
 	{ id: "population", title: "Population", keys: ["rankPop", "valPop"] },
 	{ id: "production", title: "Production", keys: ["rankProd", "valProd", "fieldsAndRaids", "raidIncome", "raidIncomeNoAnimals", "rankProdSoFar", "valProdSoFar"] },
 	{ id: "culture", title: "Culture", keys: ["rankCp", "cpProd", "rankCpSoFar", "valCpSoFar"] },
-	{ id: "military", title: "Military", keys: ["rankOff", "pointsOff", "rankDef", "pointsDef"] },
+	{ id: "military", title: "Troops", keys: ["rankOff", "pointsOff", "rankDef", "pointsDef"] },
 ];
 
 /** Picker labels inside a section; the full dataset label stays the tooltip. */

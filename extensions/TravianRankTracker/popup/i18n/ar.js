@@ -95,7 +95,7 @@ I18N_DICTS.ar = {
 	"Overview": "نظرة عامة",
 	"Production": "الإنتاج",
 	"Culture": "الحضارة",
-	"Military": "عسكري",
+	"Troops": "القوات",
 	"Ranks": "الرتب",
 	"Average rank": "متوسط الرتبة",
 	"Offensive Strength Rank": "ترتيب القوة الهجومية",

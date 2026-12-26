@@ -95,7 +95,7 @@ I18N_DICTS.ru = {
 	"Overview": "Обзор",
 	"Production": "Производство",
 	"Culture": "Культура",
-	"Military": "Армия",
+	"Troops": "Войска",
 	"Ranks": "Ранги",
 	"Average rank": "Средний ранг",
 	"Offensive Strength Rank": "Ранг: сила атаки",
