@@ -670,6 +670,30 @@ button.textButtonV1:is(.green, #_#_):where(:not(.disabled, :disabled)):where(:ho
   filter: none !important;
 }
 
+/* Purple (video) buttons: the game's shape in deeper shades, as its own glare on
+   the dark page. !important also covers its light hover and focus looks. */
+button.textButtonV1.purple {
+  color: #f2f2f2 !important;
+  background-color: #7b4694 !important;
+  background-image: linear-gradient(180deg, #7b4694, #533061) !important;
+  border-color: #200532 !important;
+  box-shadow: inset 2px 0 1px -1px #5f3573, inset -3px 0 1px -1px #5f3573,
+    inset 0 3px 1px -1px #a566c2, inset 0 -3px 1px -1px rgba(66, 29, 83, 0.6) !important;
+}
+
+button.textButtonV1.purple:hover {
+  filter: brightness(1.2);
+}
+
+button.textButtonV1.purple:is(.disabled, :disabled) {
+  color: #bfaecb !important;
+  background-color: #4f3a5c !important;
+  background-image: none !important;
+  border-color: #6b5079 !important;
+  box-shadow: none !important;
+  filter: none;
+}
+
 .buttonFramed.rectangle.withText.grey > div {
   color: #393939 !important;
 }
