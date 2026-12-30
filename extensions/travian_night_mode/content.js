@@ -1,7 +1,7 @@
 "use strict";
 
 // Stored button color meaning "leave the game's native buttons untouched". Any
-// hex value instead opts all colored buttons into recoloring.
+// hex value instead opts the green buttons into recoloring.
 const NATIVE_BUTTONS = "default";
 const THEME_ATTRIBUTE = "data-theme";
 
@@ -632,10 +632,6 @@ div.a2b .destination {
 }
 
 /* === BUTTONS === */
-.buttonFramed.rectangle.purple::before {
-  filter: hue-rotate(338deg) saturate(2) !important;
-}
-
 .buttonFramed.rectangle.green::before {
   filter: hue-rotate(201deg) saturate(1.3) brightness(1.16) !important;
 }
@@ -693,20 +689,6 @@ button.textButtonV1.green:is(.disabled, :disabled):hover {
   border: 1px solid #665722 !important;
   box-shadow: inset 0 20px 10px -10px rgba(255, 255, 255, 0.7) !important;
   filter: none !important;
-}
-
-button.textButtonV1.purple,
-button.textButtonV1.purple:hover {
-  color: #f2f2f2;
-  background-image: linear-gradient(to bottom, #4a53b8, #8514c7);
-  background-color: #ad73c5;
-  border: 0px solid #200532;
-  box-shadow: inset 2px 0 1px -1px #bc82d5, inset -3px 0 1px -1px #87569b,
-    inset 0 3px 1px -1px #d68ef6, inset 0 -3px 1px -1px rgba(66, 29, 83, .6);
-}
-
-button.textButtonV1.purple {
-  filter: brightness(1.2) !important;
 }
 
 .buttonFramed.rectangle.withText.grey > div {
@@ -1660,65 +1642,117 @@ function setNightMode(isEnabled) {
 }
 
 /**
- * Opt-in button recolor. Lives in its own <style> element so it can be
- * added (custom color picked) or removed (default setting → native buttons)
- * independently of the main theme. Colors derive from --nm-btn-purple via
- * oklch() so hue and saturation track the picked color. Gold (costs
- * gold), red (destructive) and grey (neutral) buttons keep their native colors.
+ * Opt-in recolor of the green buttons. Lives in its own <style> element so it
+ * can be added (custom color picked) or removed (default setting)
+ * independently of the main theme. Every rule repeats the game's own rule for
+ * that button and state; only the greens are swapped for the same lightness
+ * steps of --nm-btn-purple. All other button colors stay the game's own.
  */
 const BUTTON_RECOLOR_CSS = `
 :root {
-  /* Black on light picks, white on dark ones: the lightness clamps to 0 or 1. */
-  --nm-btn-text: oklch(from var(--nm-btn-purple) calc((0.65 - l) * 1000) 0 0);
+  /* The game's near-white text on dark picks, near-black on light ones. */
+  --nm-btn-text: oklch(from var(--nm-btn-purple) clamp(0.25, (0.72 - l) * 1000, 0.96) 0 0);
 }
-.buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange)::before {
+
+/* Text buttons. The never-matching #_#_ lifts these above the theme's
+   page-specific id rules. */
+button.textButtonV1:is(.green, #_#_) {
+  color: var(--nm-btn-text) !important;
   background-color: var(--nm-btn-purple) !important;
-  background-image: none !important;
-  box-shadow: inset 0 -2px 1px 1px oklch(from var(--nm-btn-purple) calc(l - 0.14) c h),
-    inset 2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.14) calc(c * 1.08) h),
-    inset -2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.1) calc(c * 1.05) h),
-    inset 0 2px 2px 1px oklch(from var(--nm-btn-purple) calc(l + 0.1) c h) !important;
+  background-image: linear-gradient(180deg, var(--nm-btn-purple), oklch(from var(--nm-btn-purple) calc(l - 0.15) calc(c * 0.8) h)) !important;
+  border: 1px solid oklch(from var(--nm-btn-purple) calc(l - 0.39) calc(c * 0.5) h) !important;
+  box-shadow: inset 2px 0 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.2) calc(c * 0.75) h), inset -2px 0 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.2) calc(c * 0.75) h),
+    inset 0 3px 1px -1px oklch(from var(--nm-btn-purple) calc(l + 0.16) c h), inset 0 -3px 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.32) calc(c * 0.6) h) !important;
+  text-shadow: 1px 1px 1px oklch(from var(--nm-btn-purple) 0 0 0 / clamp(0, (0.72 - l) * 1000, 0.5)) !important;
   filter: none !important;
 }
-.buttonFramed.round:is(.green, .purple, .orange)::before {
-  /* Vanilla round-button frame border (#34220d, fully round), preserved on the
-     recolored disc so it keeps Travian's crisp dark edge. */
-  border: 1px solid #34220d !important;
-  border-radius: 50% !important;
-}
-.buttonFramed.rectangle.withText:is(.green, .purple, .orange) > div {
-  color: var(--nm-btn-text) !important;
-}
-/* The never-matching #_#_ lifts these above the theme's page-specific id rules. */
-button.textButtonV1:is(.green, .purple, #_#_) {
-  color: var(--nm-btn-text) !important;
-  background-color: var(--nm-btn-purple) !important;
-  background-image: linear-gradient(to bottom, oklch(from var(--nm-btn-purple) calc(l + 0.05) c h), oklch(from var(--nm-btn-purple) calc(l - 0.06) c h)) !important;
-  border: 1px solid oklch(from var(--nm-btn-purple) calc(l - 0.3) c h) !important;
-  box-shadow: inset 0 2px 1px -1px oklch(from var(--nm-btn-purple) calc(l + 0.2) c h),
-    inset 0 -2px 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.14) c h) !important;
-  text-shadow: none !important;
-}
-button.textButtonV1:is(.green, .purple, #_#_) > span {
+button.textButtonV1:is(.green, #_#_) > span {
   color: inherit !important;
 }
-button.textButtonV1:is(.green, .purple) {
+button.textButtonV1:is(.green, #_#_):hover {
+  color: oklch(from var(--nm-btn-purple) 0.25 calc(c * 0.5) h) !important;
+  background-image: none !important;
+  border-color: oklch(from var(--nm-btn-purple) calc(l - 0.23) calc(c * 0.5) h) !important;
+  box-shadow: inset 0 20px 25px -10px rgba(255, 255, 255, 0.7) !important;
+  text-shadow: none !important;
+}
+button.textButtonV1:is(.green, #_#_):active {
+  color: var(--nm-btn-text) !important;
+  background-image: linear-gradient(0deg, var(--nm-btn-purple), oklch(from var(--nm-btn-purple) calc(l - 0.15) calc(c * 0.8) h)) !important;
+  box-shadow: inset 2px 0 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.2) calc(c * 0.75) h), inset -2px 0 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.2) calc(c * 0.75) h) !important;
+  text-shadow: none !important;
+}
+/* Alliance bonuses: Contribute buttons always look active, even when disabled. */
+button.textButtonV1:is(.green, #_#_):is(.disabled, :disabled):not(.allianceBonuses *) {
+  color: oklch(from var(--nm-btn-text) l 0 0 / 0.7) !important;
+  background-color: oklch(from var(--nm-btn-purple) calc(l - 0.05) calc(c * 0.6) h) !important;
+  background-image: none !important;
+  border-color: oklch(from var(--nm-btn-purple) calc(l + 0.01) calc(c * 0.6) h) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Framed rectangular buttons */
+.buttonFramed.rectangle.green::before {
+  background-image: linear-gradient(180deg, var(--nm-btn-purple), oklch(from var(--nm-btn-purple) calc(l - 0.09) calc(c * 0.85) h)) !important;
+  box-shadow: inset 0 -4px 0 -2px oklch(from var(--nm-btn-purple) calc(l - 0.18) calc(c * 0.7) h), inset 0 4px 0 -2px oklch(from var(--nm-btn-purple) calc(l + 0.28) calc(c * 0.9) h),
+    inset 0 0 0 1px oklch(from var(--nm-btn-purple) calc(l + 0.08) calc(c * 1.2) h) !important;
   filter: none !important;
 }
+.buttonFramed.rectangle.green:hover::before {
+  background-image: linear-gradient(180deg, oklch(from var(--nm-btn-purple) calc(l + 0.15) c h), oklch(from var(--nm-btn-purple) l c h)) !important;
+  box-shadow: inset 0 -4px 0 -2px oklch(from var(--nm-btn-purple) calc(l - 0.06) c h), inset 0 4px 0 -2px oklch(from var(--nm-btn-purple) calc(l + 0.34) calc(c * 0.75) h),
+    inset 0 0 0 1px oklch(from var(--nm-btn-purple) calc(l + 0.25) c h) !important;
+}
+.buttonFramed.rectangle.green:active::before {
+  background-color: oklch(from var(--nm-btn-purple) calc(l - 0.03) c h) !important;
+  background-image: none !important;
+  box-shadow: inset 0 -4px 0 -2px oklch(from var(--nm-btn-purple) calc(l + 0.11) calc(c * 0.9) h), inset 0 4px 0 -2px oklch(from var(--nm-btn-purple) calc(l - 0.08) calc(c * 0.9) h),
+    inset 0 0 0 1px oklch(from var(--nm-btn-purple) calc(l - 0.06) c h) !important;
+}
+.buttonFramed.rectangle.green:is(.disabled, :disabled)::before {
+  background-color: oklch(from var(--nm-btn-purple) l calc(c * 0.6) h) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.buttonFramed.rectangle.green.withText > div {
+  color: var(--nm-btn-text) !important;
+}
+.buttonFramed.rectangle.green.withText:is(.disabled, :disabled) > div {
+  color: oklch(from var(--nm-btn-text) l 0 0 / 0.75) !important;
+}
+
+/* Round buttons */
+.buttonFramed.round.green::before {
+  background-color: var(--nm-btn-purple) !important;
+  box-shadow: inset 0 -2px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.14) c h), inset 2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.07) c h),
+    inset -2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.07) c h), inset 0 2px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.36) calc(c * 0.35) h) !important;
+}
+.buttonFramed.round.green:hover::before {
+  background-color: oklch(from var(--nm-btn-purple) calc(l + 0.09) c h) !important;
+  box-shadow: inset 0 -2px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.2) c h), inset 2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.14) c h),
+    inset -2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.14) c h), inset 0 2px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.38) calc(c * 0.35) h) !important;
+}
+.buttonFramed.round.green:active::before {
+  background-color: var(--nm-btn-purple) !important;
+  box-shadow: inset 0 -2px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.23) c h), inset 2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.23) c h),
+    inset -2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.23) c h), inset 0 2px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.29) calc(c * 0.7) h) !important;
+}
+.buttonFramed.round.green:is(.disabled, :disabled)::before {
+  background-color: oklch(from var(--nm-btn-purple) calc(l + 0.04) calc(c * 0.5) h) !important;
+  box-shadow: inset 0 -1px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.2) calc(c * 0.6) h), inset 0 1px 1px 1px oklch(from var(--nm-btn-purple) calc(l + 0.27) calc(c * 0.35) h) !important;
+}
+
+/* Outline buttons: cream face, so light picks are darkened to stay readable. */
 .buttonSecondary.green:not(.disabled):not(:disabled) {
-  --fontColor: var(--nm-btn-text) !important;
-  --backgroundColor: var(--nm-btn-purple) !important;
-  --borderColor: oklch(from var(--nm-btn-purple) calc(l - 0.3) c h) !important;
+  --nm-btn-ink: oklch(from var(--nm-btn-purple) min(l, 0.52) c h);
+  --fontColor: var(--nm-btn-ink) !important;
+  --borderColor: var(--nm-btn-ink) !important;
 }
-.buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange):hover::before,
-button.textButtonV1:is(.green, .purple):hover,
-.buttonSecondary.green:not(.disabled):not(:disabled):hover {
-  filter: brightness(1.15) !important;
-}
-.buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange):is(.disabled, :disabled)::before,
-button.textButtonV1:is(.green, .purple):is(.disabled, :disabled),
-button.textButtonV1:is(.green, .purple):is(.disabled, :disabled):hover {
-  filter: saturate(0.8) brightness(0.8) !important;
+.buttonSecondary.green:not(.disabled):not(:disabled):is(:hover, :focus-visible, :active) {
+  --fontColor: #fffdf8 !important;
+  --backgroundColor: var(--nm-btn-ink) !important;
+  --borderColor: #fffdf8 !important;
 }`;
 
 // Adds or removes the recolor to match the current setting. A color change only

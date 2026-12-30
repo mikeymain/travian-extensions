@@ -13,7 +13,7 @@ const favRow = document.getElementById("favRow");
 const resetColor = document.getElementById("resetColor");
 
 // Sentinel stored/broadcast to mean "leave the game's native buttons untouched".
-// Any hex value instead opts all colored buttons into recoloring.
+// Any hex value instead opts the green buttons into recoloring.
 const DEFAULT_STATE = "default";
 // Color shown in the picker while in the default (native) state.
 const DEFAULT_SWATCH = "#71d000";
