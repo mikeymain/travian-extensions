@@ -11,12 +11,18 @@ const preview = document.getElementById("preview");
 const hexInput = document.getElementById("hexInput");
 const favRow = document.getElementById("favRow");
 const resetColor = document.getElementById("resetColor");
+const typeInputs = [...document.querySelectorAll('input[name="buttonType"]')];
+const typeToggles = [...document.querySelectorAll('input[name="typeOn"]')];
 
-// Sentinel stored/broadcast to mean "leave the game's native buttons untouched".
-// Any hex value instead opts the green buttons into recoloring.
-const DEFAULT_STATE = "default";
-// Color shown in the picker while in the default (native) state.
-const DEFAULT_SWATCH = "#71d000";
+// The game's own color per button type, shown in the picker while no color is picked.
+const DEFAULT_SWATCHES = {
+	green: "#7cb029",
+	gold: "#f0dc7c",
+	purple: "#ad73c5",
+	orange: "#ff701d",
+	red: "#d40000",
+	grey: "#d0d0d0",
+};
 
 const MAX_FAVS = 12;
 // The signature purple, so the strip isn't empty on first run.
@@ -51,7 +57,7 @@ function broadcastPreview() {
 	if (previewFrame) return;
 	previewFrame = requestAnimationFrame(() => {
 		previewFrame = 0;
-		broadcast({ buttonColor: currentHex() });
+		broadcast({ buttonColors: { ...buttonColors, [buttonType]: currentHex() } });
 	});
 }
 
@@ -100,6 +106,11 @@ function hexToRgb(hex) {
 
 let hsv = { h: 0, s: 0, v: 0 };
 let favorites = [];
+// Colors in use by button type; a type without one keeps the game's look.
+let buttonColors = {};
+// Every picked color, so a type that is switched off gets it back when switched on.
+let savedButtonColors = {};
+let buttonType = "green";
 
 const currentHex = () => hsvToHex(hsv.h, hsv.s, hsv.v);
 
@@ -124,11 +135,41 @@ function setFromHex(hex) {
 	return true;
 }
 
-// Persist the current color as the chosen button color and push it to tabs.
+// Each type's dot shows its picked color, or the game's own.
+function renderTypes() {
+	for (const input of typeInputs) {
+		input.checked = input.value === buttonType;
+		input.nextElementSibling.style.backgroundColor = buttonColors[input.value] ?? DEFAULT_SWATCHES[input.value];
+	}
+	for (const input of typeToggles) input.checked = input.value in buttonColors;
+	resetColor.textContent = `Reset ${buttonType} to default`;
+}
+
+// Point the picker at a button type.
+function selectType(type) {
+	buttonType = type;
+	// No pick, or an unreadable stored color, shows the game's own color.
+	if (!setFromHex(savedButtonColors[type])) setFromHex(DEFAULT_SWATCHES[type]);
+	renderTypes();
+}
+
+function setButtonColors(colors) {
+	buttonColors = colors;
+	save({ buttonColors, savedButtonColors });
+	broadcast({ buttonColors });
+	renderTypes();
+}
+
+// Persist the current color for the selected button type and push it to tabs.
 function persistCurrent() {
-	const hex = currentHex();
-	save({ purpleButtonColor: hex });
-	broadcast({ buttonColor: hex });
+	savedButtonColors = { ...savedButtonColors, [buttonType]: currentHex() };
+	setButtonColors({ ...buttonColors, [buttonType]: currentHex() });
+}
+
+// Give the selected button type the game's look again.
+function switchTypeOff() {
+	const { [buttonType]: _, ...rest } = buttonColors;
+	setButtonColors(rest);
 }
 
 // onPick gets the pointer position within the element, each axis 0–1.
@@ -246,21 +287,32 @@ artworkToggle.addEventListener("change", () => {
 });
 
 resetColor.addEventListener("click", () => {
-	// Show the native-green swatch in the picker, but store/broadcast the sentinel
-	// so the content script drops the override entirely (vanilla buttons).
-	setFromHex(DEFAULT_SWATCH);
-	save({ purpleButtonColor: DEFAULT_STATE });
-	broadcast({ buttonColor: DEFAULT_STATE });
+	delete savedButtonColors[buttonType];
+	switchTypeOff();
+	selectType(buttonType);
 });
 
+for (const input of typeToggles) {
+	input.addEventListener("change", () => {
+		const isOn = input.checked;
+		selectType(input.value);
+		if (isOn) persistCurrent();
+		else switchTypeOff();
+	});
+}
+for (const input of typeInputs) input.addEventListener("change", () => selectType(input.value));
+
+// purpleButtonColor: the single color saved before 2.7.37, for green buttons.
 chrome.storage.local
-	.get({ nightMode: true, nightAssets: true, purpleButtonColor: DEFAULT_STATE, favoriteColors: null })
+	.get({ nightMode: true, nightAssets: true, buttonColors: null, savedButtonColors: {}, purpleButtonColor: null, favoriteColors: null })
 	.then((res) => {
 		toggle.checked = res.nightMode !== false;
 		artworkToggle.checked = res.nightAssets !== false;
 		artworkToggle.disabled = !toggle.checked;
-		// The default state, or an unreadable stored color, shows the default swatch.
-		if (!setFromHex(res.purpleButtonColor)) setFromHex(DEFAULT_SWATCH);
+		const stored = res.buttonColors ?? { green: res.purpleButtonColor };
+		buttonColors = Object.fromEntries(Object.entries(stored).filter(([, color]) => hexToRgb(color)));
+		savedButtonColors = { ...res.savedButtonColors, ...buttonColors };
+		selectType(buttonType);
 		// Drop anything in the favorites list that isn't a #rrggbb color, so one
 		// bad entry can't stop the strip (and its "+" button) from rendering.
 		favorites = Array.isArray(res.favoriteColors)

@@ -114,11 +114,71 @@
 			}
 
 			.picker {
-				margin-top: 18px;
-				padding-top: 14px;
+				margin-top: 10px;
+				padding-top: 10px;
 				border-top: 1px solid #333;
 			}
 
+			.types {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 6px;
+				margin: 0 0 12px;
+				padding: 0;
+				border: none;
+			}
+			.type {
+				display: flex;
+				align-items: center;
+				border: 1px solid #444;
+				border-radius: 4px;
+				font-size: 11px;
+			}
+			.type:hover {
+				border-color: #888;
+			}
+			.type:has([type="radio"]:checked) {
+				border-color: #71d000;
+				color: #fff;
+			}
+			.type:has([type="radio"]:focus-visible),
+			.type [type="checkbox"]:focus-visible {
+				outline: 2px solid #71d000;
+				outline-offset: 1px;
+			}
+			.type label {
+				position: relative;
+				display: flex;
+				flex: 1;
+				align-items: center;
+				gap: 6px;
+				padding: 7px 0 7px 6px;
+				cursor: pointer;
+			}
+			.type [type="radio"] {
+				position: absolute;
+				opacity: 0;
+			}
+			/* Small on/off switch, a compact version of .slider. */
+			.type [type="checkbox"] {
+				appearance: none;
+				flex-shrink: 0;
+				width: 26px;
+				height: 14px;
+				margin: 0 6px;
+				border-radius: 7px;
+				background: radial-gradient(circle at 7px 50%, #e0e0e0 5px, transparent 5.5px) #444;
+				cursor: pointer;
+			}
+			.type [type="checkbox"]:checked {
+				background: radial-gradient(circle at 19px 50%, #fff 5px, transparent 5.5px) #71d000;
+			}
+			.type-dot {
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+				flex-shrink: 0;
+			}
 			.sv-area,
 			.hue-area {
 				position: relative;
@@ -128,7 +188,7 @@
 			}
 			/* Saturation (x) × Value (y) square */
 			.sv-area {
-				height: 120px;
+				height: 100px;
 				border-radius: 6px;
 				cursor: crosshair;
 				overflow: hidden;
@@ -214,7 +274,7 @@
 			}
 
 			.favorites {
-				margin-top: 16px;
+				margin-top: 12px;
 				padding-top: 12px;
 				border-top: 1px solid #333;
 			}
@@ -316,6 +376,33 @@
 		</label>
 
 		<div class="picker">
+			<fieldset class="types">
+				<legend class="fav-label">Button color</legend>
+				<div class="type">
+					<label><input type="radio" name="buttonType" value="green" /><span class="type-dot"></span>Green</label>
+					<input type="checkbox" name="typeOn" value="green" aria-label="Custom color for green buttons" />
+				</div>
+				<div class="type">
+					<label><input type="radio" name="buttonType" value="gold" /><span class="type-dot"></span>Gold</label>
+					<input type="checkbox" name="typeOn" value="gold" aria-label="Custom color for gold buttons" />
+				</div>
+				<div class="type">
+					<label><input type="radio" name="buttonType" value="purple" /><span class="type-dot"></span>Purple</label>
+					<input type="checkbox" name="typeOn" value="purple" aria-label="Custom color for purple buttons" />
+				</div>
+				<div class="type">
+					<label><input type="radio" name="buttonType" value="orange" /><span class="type-dot"></span>Orange</label>
+					<input type="checkbox" name="typeOn" value="orange" aria-label="Custom color for orange buttons" />
+				</div>
+				<div class="type">
+					<label><input type="radio" name="buttonType" value="red" /><span class="type-dot"></span>Red</label>
+					<input type="checkbox" name="typeOn" value="red" aria-label="Custom color for red buttons" />
+				</div>
+				<div class="type">
+					<label><input type="radio" name="buttonType" value="grey" /><span class="type-dot"></span>Grey</label>
+					<input type="checkbox" name="typeOn" value="grey" aria-label="Custom color for grey buttons" />
+				</div>
+			</fieldset>
 			<div id="svArea" class="sv-area">
 				<div class="sv-white"></div>
 				<div class="sv-black"></div>
