@@ -674,11 +674,11 @@ button.textButtonV1:is(.green, #_#_):where(:not(.disabled, :disabled)):where(:ho
    the dark page. !important also covers its light hover and focus looks. */
 button.textButtonV1.purple {
   color: #f2f2f2 !important;
-  background-color: #9157ad !important;
-  background-image: linear-gradient(180deg, #9157ad, #653c77) !important;
+  background-color: #864fa1 !important;
+  background-image: linear-gradient(180deg, #864fa1, #5c366c) !important;
   border-color: #200532 !important;
-  box-shadow: inset 2px 0 1px -1px #714389, inset -3px 0 1px -1px #714389,
-    inset 0 3px 1px -1px #bb7ad8, inset 0 -3px 1px -1px rgba(66, 29, 83, 0.6) !important;
+  box-shadow: inset 2px 0 1px -1px #683c7e, inset -3px 0 1px -1px #683c7e,
+    inset 0 3px 1px -1px #b070cd, inset 0 -3px 1px -1px rgba(66, 29, 83, 0.6) !important;
 }
 
 button.textButtonV1.purple:hover {
@@ -686,10 +686,10 @@ button.textButtonV1.purple:hover {
 }
 
 button.textButtonV1.purple:is(.disabled, :disabled) {
-  color: #cdbdd8 !important;
-  background-color: #5c446b !important;
+  color: #c6b6d2 !important;
+  background-color: #563f64 !important;
   background-image: none !important;
-  border-color: #785b88 !important;
+  border-color: #725681 !important;
   box-shadow: none !important;
   filter: none;
 }
