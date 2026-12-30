@@ -632,10 +632,6 @@ div.a2b .destination {
 }
 
 /* === BUTTONS === */
-.buttonFramed.rectangle.gold::before {
-  filter: hue-rotate(198deg) saturate(2) !important;
-}
-
 .buttonFramed.rectangle.purple::before {
   filter: hue-rotate(338deg) saturate(2) !important;
 }
@@ -1667,15 +1663,15 @@ function setNightMode(isEnabled) {
  * Opt-in button recolor. Lives in its own <style> element so it can be
  * added (custom color picked) or removed (default setting → native buttons)
  * independently of the main theme. Colors derive from --nm-btn-purple via
- * oklch() so hue and saturation track the picked color. Red (destructive) and
- * grey (neutral) buttons keep their native meaning.
+ * oklch() so hue and saturation track the picked color. Gold (costs
+ * gold), red (destructive) and grey (neutral) buttons keep their native colors.
  */
 const BUTTON_RECOLOR_CSS = `
 :root {
   /* Black on light picks, white on dark ones: the lightness clamps to 0 or 1. */
   --nm-btn-text: oklch(from var(--nm-btn-purple) calc((0.65 - l) * 1000) 0 0);
 }
-.buttonFramed:is(.round, .rectangle):is(.green, .gold, .purple, .orange)::before {
+.buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange)::before {
   background-color: var(--nm-btn-purple) !important;
   background-image: none !important;
   box-shadow: inset 0 -2px 1px 1px oklch(from var(--nm-btn-purple) calc(l - 0.14) c h),
@@ -1684,17 +1680,17 @@ const BUTTON_RECOLOR_CSS = `
     inset 0 2px 2px 1px oklch(from var(--nm-btn-purple) calc(l + 0.1) c h) !important;
   filter: none !important;
 }
-.buttonFramed.round:is(.green, .gold, .purple, .orange)::before {
+.buttonFramed.round:is(.green, .purple, .orange)::before {
   /* Vanilla round-button frame border (#34220d, fully round), preserved on the
      recolored disc so it keeps Travian's crisp dark edge. */
   border: 1px solid #34220d !important;
   border-radius: 50% !important;
 }
-.buttonFramed.rectangle.withText:is(.green, .gold, .purple, .orange) > div {
+.buttonFramed.rectangle.withText:is(.green, .purple, .orange) > div {
   color: var(--nm-btn-text) !important;
 }
 /* The never-matching #_#_ lifts these above the theme's page-specific id rules. */
-button.textButtonV1:is(.green, .gold, .purple, #_#_) {
+button.textButtonV1:is(.green, .purple, #_#_) {
   color: var(--nm-btn-text) !important;
   background-color: var(--nm-btn-purple) !important;
   background-image: linear-gradient(to bottom, oklch(from var(--nm-btn-purple) calc(l + 0.05) c h), oklch(from var(--nm-btn-purple) calc(l - 0.06) c h)) !important;
@@ -1703,10 +1699,10 @@ button.textButtonV1:is(.green, .gold, .purple, #_#_) {
     inset 0 -2px 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.14) c h) !important;
   text-shadow: none !important;
 }
-button.textButtonV1:is(.green, .gold, .purple, #_#_) > span {
+button.textButtonV1:is(.green, .purple, #_#_) > span {
   color: inherit !important;
 }
-button.textButtonV1:is(.green, .gold, .purple) {
+button.textButtonV1:is(.green, .purple) {
   filter: none !important;
 }
 .buttonSecondary.green:not(.disabled):not(:disabled) {
@@ -1714,14 +1710,14 @@ button.textButtonV1:is(.green, .gold, .purple) {
   --backgroundColor: var(--nm-btn-purple) !important;
   --borderColor: oklch(from var(--nm-btn-purple) calc(l - 0.3) c h) !important;
 }
-.buttonFramed:is(.round, .rectangle):is(.green, .gold, .purple, .orange):hover::before,
-button.textButtonV1:is(.green, .gold, .purple):hover,
+.buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange):hover::before,
+button.textButtonV1:is(.green, .purple):hover,
 .buttonSecondary.green:not(.disabled):not(:disabled):hover {
   filter: brightness(1.15) !important;
 }
-.buttonFramed:is(.round, .rectangle):is(.green, .gold, .purple, .orange):is(.disabled, :disabled)::before,
-button.textButtonV1:is(.green, .gold, .purple):is(.disabled, :disabled),
-button.textButtonV1:is(.green, .gold, .purple):is(.disabled, :disabled):hover {
+.buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange):is(.disabled, :disabled)::before,
+button.textButtonV1:is(.green, .purple):is(.disabled, :disabled),
+button.textButtonV1:is(.green, .purple):is(.disabled, :disabled):hover {
   filter: saturate(0.2) brightness(0.72) !important;
 }`;
 
