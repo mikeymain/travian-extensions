@@ -14,14 +14,12 @@ const resetColor = document.getElementById("resetColor");
 const typeInputs = [...document.querySelectorAll('input[name="buttonType"]')];
 const typeToggles = [...document.querySelectorAll('input[name="typeOn"]')];
 
-// The game's own color per button type, shown in the picker while no color is picked.
+// The game's own green per button type, shown in the picker while no color is picked.
 const DEFAULT_SWATCHES = {
-	green: "#7cb029",
-	gold: "#f0dc7c",
-	purple: "#ad73c5",
-	orange: "#ff701d",
-	red: "#d40000",
-	grey: "#d0d0d0",
+	round: "#546e39",
+	text: "#7cb029",
+	framed: "#5d8137",
+	outline: "#427107",
 };
 
 const MAX_FAVS = 12;
@@ -110,7 +108,7 @@ let favorites = [];
 let buttonColors = {};
 // Every picked color, so a type that is switched off gets it back when switched on.
 let savedButtonColors = {};
-let buttonType = "green";
+let buttonType = "round";
 
 const currentHex = () => hsvToHex(hsv.h, hsv.s, hsv.v);
 
@@ -142,7 +140,7 @@ function renderTypes() {
 		input.nextElementSibling.style.backgroundColor = buttonColors[input.value] ?? DEFAULT_SWATCHES[input.value];
 	}
 	for (const input of typeToggles) input.checked = input.value in buttonColors;
-	resetColor.textContent = `Reset ${buttonType} to default`;
+	resetColor.textContent = `Reset ${buttonType} buttons to default`;
 }
 
 // Point the picker at a button type.
@@ -155,7 +153,7 @@ function selectType(type) {
 
 function setButtonColors(colors) {
 	buttonColors = colors;
-	save({ buttonColors, savedButtonColors });
+	save({ shapeColors: buttonColors, savedShapeColors: savedButtonColors });
 	broadcast({ buttonColors });
 	renderTypes();
 }
@@ -302,16 +300,18 @@ for (const input of typeToggles) {
 }
 for (const input of typeInputs) input.addEventListener("change", () => selectType(input.value));
 
-// purpleButtonColor: the single color saved before 2.7.37, for green buttons.
+// purpleButtonColor: the single color saved before 2.7.38, for every type.
 chrome.storage.local
-	.get({ nightMode: true, nightAssets: true, buttonColors: null, savedButtonColors: {}, purpleButtonColor: null, favoriteColors: null })
+	.get({ nightMode: true, nightAssets: true, shapeColors: null, savedShapeColors: {}, purpleButtonColor: null, favoriteColors: null })
 	.then((res) => {
 		toggle.checked = res.nightMode !== false;
 		artworkToggle.checked = res.nightAssets !== false;
 		artworkToggle.disabled = !toggle.checked;
-		const stored = res.buttonColors ?? { green: res.purpleButtonColor };
+		const stored =
+			res.shapeColors ??
+			Object.fromEntries(Object.keys(DEFAULT_SWATCHES).map((type) => [type, res.purpleButtonColor]));
 		buttonColors = Object.fromEntries(Object.entries(stored).filter(([, color]) => hexToRgb(color)));
-		savedButtonColors = { ...res.savedButtonColors, ...buttonColors };
+		savedButtonColors = { ...res.savedShapeColors, ...buttonColors };
 		selectType(buttonType);
 		// Drop anything in the favorites list that isn't a #rrggbb color, so one
 		// bad entry can't stop the strip (and its "+" button) from rendering.
