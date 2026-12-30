@@ -1,7 +1,7 @@
 "use strict";
 
 // Stored button color meaning "leave the game's native buttons untouched". Any
-// hex value instead opts the round buttons into recoloring.
+// hex value instead opts all colored buttons into recoloring.
 const NATIVE_BUTTONS = "default";
 const THEME_ATTRIBUTE = "data-theme";
 
@@ -38,7 +38,7 @@ const THEME_CSS = `
 
   --nm-hue-purple:    164deg;
 
-  /* Fallback for the opt-in round-button recolor; the live value comes from the
+  /* Fallback for the opt-in button recolor; the live value comes from the
      runtime-variables <style>, and at the default setting buttons are left native. */
   --nm-btn-purple:    #71d000;
 }
@@ -644,8 +644,8 @@ div.a2b .destination {
   filter: hue-rotate(201deg) saturate(1.3) brightness(1.16) !important;
 }
 
-/* Round green buttons are recolored separately and opt-in (see
-   ROUND_BUTTON_RECOLOR_CSS); at the default setting they stay native. */
+/* A picked button color overrides everything below (see BUTTON_RECOLOR_CSS);
+   round buttons stay native at the default setting. */
 
 /* !important: the game has its own green for pressed, focused and clicked */
 button.textButtonV1.green:not(.disabled):not(:disabled),
@@ -1511,7 +1511,7 @@ let nightAssetsEnabled;
 // Injected <style> elements are tracked by reference, not by id, so the page
 // has no extension-named element id to look up.
 let themeStyle = null; // main theme, static CSS
-let buttonStyle = null; // opt-in round-button recolor, static CSS
+let buttonStyle = null; // opt-in button recolor, static CSS
 let varsStyle = null; // runtime CSS variables (button color, gpack asset URL)
 let loadGuardStyle = null;
 
@@ -1566,7 +1566,7 @@ function moveStylesToHeadEnd() {
 	}
 }
 
-// chrome.storage is async, so the picked round-button color would land after
+// chrome.storage is async, so the picked button color would land after
 // first paint and the native green would flash. A copy kept in the site's
 // localStorage is read synchronously at document_start instead.
 const BUTTON_CACHE_KEY = "nmBtnColor";
@@ -1664,31 +1664,64 @@ function setNightMode(isEnabled) {
 }
 
 /**
- * Opt-in round-button recolor. Lives in its own <style> element so it can be
+ * Opt-in button recolor. Lives in its own <style> element so it can be
  * added (custom color picked) or removed (default setting → native buttons)
  * independently of the main theme. Colors derive from --nm-btn-purple via
- * oklch() so hue and saturation track the picked color.
+ * oklch() so hue and saturation track the picked color. Red (destructive) and
+ * grey (neutral) buttons keep their native meaning.
  */
-const ROUND_BUTTON_RECOLOR_CSS = `
-.buttonFramed.round.green:before,
-.buttonFramed.round.green:hover::before,
-.buttonFramed.round.green.disabled:before {
+const BUTTON_RECOLOR_CSS = `
+:root {
+  /* Black on light picks, white on dark ones: the lightness clamps to 0 or 1. */
+  --nm-btn-text: oklch(from var(--nm-btn-purple) calc((0.65 - l) * 1000) 0 0);
+}
+.buttonFramed:is(.round, .rectangle):is(.green, .gold, .purple, .orange)::before {
   background-color: var(--nm-btn-purple) !important;
+  background-image: none !important;
   box-shadow: inset 0 -2px 1px 1px oklch(from var(--nm-btn-purple) calc(l - 0.14) c h),
     inset 2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.14) calc(c * 1.08) h),
     inset -2px -1px 1px 0 oklch(from var(--nm-btn-purple) calc(l + 0.1) calc(c * 1.05) h),
     inset 0 2px 2px 1px oklch(from var(--nm-btn-purple) calc(l + 0.1) c h) !important;
+  filter: none !important;
 }
-.buttonFramed.round.green:before {
+.buttonFramed.round:is(.green, .gold, .purple, .orange)::before {
   /* Vanilla round-button frame border (#34220d, fully round), preserved on the
      recolored disc so it keeps Travian's crisp dark edge. */
   border: 1px solid #34220d !important;
   border-radius: 50% !important;
 }
-.buttonFramed.round.green:hover::before {
+.buttonFramed.rectangle.withText:is(.green, .gold, .purple, .orange) > div {
+  color: var(--nm-btn-text) !important;
+}
+/* The never-matching #_#_ lifts these above the theme's page-specific id rules. */
+button.textButtonV1:is(.green, .gold, .purple, #_#_) {
+  color: var(--nm-btn-text) !important;
+  background-color: var(--nm-btn-purple) !important;
+  background-image: linear-gradient(to bottom, oklch(from var(--nm-btn-purple) calc(l + 0.05) c h), oklch(from var(--nm-btn-purple) calc(l - 0.06) c h)) !important;
+  border: 1px solid oklch(from var(--nm-btn-purple) calc(l - 0.3) c h) !important;
+  box-shadow: inset 0 2px 1px -1px oklch(from var(--nm-btn-purple) calc(l + 0.2) c h),
+    inset 0 -2px 1px -1px oklch(from var(--nm-btn-purple) calc(l - 0.14) c h) !important;
+  text-shadow: none !important;
+}
+button.textButtonV1:is(.green, .gold, .purple, #_#_) > span {
+  color: inherit !important;
+}
+button.textButtonV1:is(.green, .gold, .purple) {
+  filter: none !important;
+}
+.buttonSecondary.green:not(.disabled):not(:disabled) {
+  --fontColor: var(--nm-btn-text) !important;
+  --backgroundColor: var(--nm-btn-purple) !important;
+  --borderColor: oklch(from var(--nm-btn-purple) calc(l - 0.3) c h) !important;
+}
+.buttonFramed:is(.round, .rectangle):is(.green, .gold, .purple, .orange):hover::before,
+button.textButtonV1:is(.green, .gold, .purple):hover,
+.buttonSecondary.green:not(.disabled):not(:disabled):hover {
   filter: brightness(1.15) !important;
 }
-.buttonFramed.round.green.disabled:before {
+.buttonFramed:is(.round, .rectangle):is(.green, .gold, .purple, .orange):is(.disabled, :disabled)::before,
+button.textButtonV1:is(.green, .gold, .purple):is(.disabled, :disabled),
+button.textButtonV1:is(.green, .gold, .purple):is(.disabled, :disabled):hover {
   filter: saturate(0.2) brightness(0.72) !important;
 }`;
 
@@ -1699,7 +1732,7 @@ function applyButtonColor() {
 		buttonStyle?.remove();
 		buttonStyle = null;
 	} else {
-		buttonStyle ??= addStyle(ROUND_BUTTON_RECOLOR_CSS);
+		buttonStyle ??= addStyle(BUTTON_RECOLOR_CSS);
 	}
 	updateRuntimeVars();
 }
