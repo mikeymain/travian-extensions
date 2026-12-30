@@ -18,13 +18,18 @@
 
 			h1 {
 				margin-top: 0;
-				margin-bottom: 14px;
+				margin-bottom: 0;
 				font-size: 16px;
 				color: #ffffff;
 				text-transform: uppercase;
 				letter-spacing: 1px;
 			}
 
+			header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+			}
 			.switch {
 				position: relative;
 				display: inline-block;
@@ -121,9 +126,10 @@
 
 			.types {
 				display: grid;
-				grid-template-columns: repeat(2, 1fr);
+				grid-template-columns: repeat(2, minmax(0, 1fr));
 				gap: 6px;
-				margin: 0 0 12px;
+				min-width: 0;
+				margin: 0 0 6px;
 				padding: 0;
 				border: none;
 			}
@@ -172,6 +178,50 @@
 			}
 			.type [type="checkbox"]:checked {
 				background: radial-gradient(circle at 19px 50%, #fff 5px, transparent 5.5px) #71d000;
+			}
+			.custom-list {
+				grid-column: 1 / -1;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				gap: 6px;
+				min-width: 0;
+			}
+			.custom-list:empty {
+				display: none;
+			}
+			.custom-list .type label {
+				min-width: 0;
+				padding: 4px 0 4px 6px;
+			}
+			.type-name {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.pick {
+				width: 100%;
+				margin-bottom: 10px;
+				padding: 6px;
+				border: 1px dashed #777;
+				border-radius: 4px;
+				background: none;
+				color: #ccc;
+				font: inherit;
+				font-size: 11px;
+				cursor: pointer;
+			}
+			.pick:hover {
+				border-color: #aaa;
+				color: #fff;
+			}
+			.pick:disabled {
+				opacity: 0.5;
+				cursor: default;
+			}
+			.pick-hint:not(:empty) {
+				margin-bottom: 10px;
+				font-size: 11px;
+				color: #ffb0a0;
 			}
 			.type-dot {
 				width: 10px;
@@ -362,11 +412,13 @@
 		</style>
 	</head>
 	<body class="loading">
-		<h1>Dark Mode</h1>
-		<label class="switch">
-			<input type="checkbox" id="toggleNight" aria-label="Dark Mode" />
-			<span class="slider"></span>
-		</label>
+		<header>
+			<h1>Dark Mode</h1>
+			<label class="switch">
+				<input type="checkbox" id="toggleNight" aria-label="Dark Mode" />
+				<span class="slider"></span>
+			</label>
+		</header>
 		<label class="artwork-setting">
 			<span>Nighttime village and field art</span>
 			<span class="switch">
@@ -376,7 +428,7 @@
 		</label>
 
 		<div class="picker">
-			<fieldset class="types">
+			<fieldset id="typeList" class="types">
 				<legend class="fav-label">Green buttons</legend>
 				<div class="type" title="Round icon buttons, such as those in the sidebar">
 					<label><input type="radio" name="buttonType" value="round" /><span class="type-dot"></span>Round</label>
@@ -394,7 +446,12 @@
 					<label><input type="radio" name="buttonType" value="outline" /><span class="type-dot"></span>Outline</label>
 					<input type="checkbox" name="typeOn" value="outline" aria-label="Custom color for outline buttons" />
 				</div>
+				<div id="customList" class="custom-list"></div>
 			</fieldset>
+			<button type="button" id="pickButton" class="pick" title="Choose a color below, press this, then click a button on the page. Esc cancels.">
+				+ Color one button
+			</button>
+			<div id="pickHint" class="pick-hint" aria-live="polite"></div>
 			<div id="svArea" class="sv-area">
 				<div class="sv-white"></div>
 				<div class="sv-black"></div>
@@ -424,6 +481,13 @@
 		</div>
 
 		<button type="button" id="resetColor" class="reset">Reset to default</button>
+
+		<template id="customTemplate">
+			<div class="type">
+				<label><input type="radio" name="buttonType" /><span class="type-dot"></span><span class="type-name"></span></label>
+				<input type="checkbox" name="typeOn" />
+			</div>
+		</template>
 
 		<script src="popup.js"></script>
 	</body>

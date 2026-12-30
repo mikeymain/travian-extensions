@@ -11,8 +11,11 @@ const preview = document.getElementById("preview");
 const hexInput = document.getElementById("hexInput");
 const favRow = document.getElementById("favRow");
 const resetColor = document.getElementById("resetColor");
-const typeInputs = [...document.querySelectorAll('input[name="buttonType"]')];
-const typeToggles = [...document.querySelectorAll('input[name="typeOn"]')];
+const typeList = document.getElementById("typeList");
+const customList = document.getElementById("customList");
+const customTemplate = document.getElementById("customTemplate");
+const pickButton = document.getElementById("pickButton");
+const pickHint = document.getElementById("pickHint");
 
 // The game's own green per button type, shown in the picker while no color is picked.
 const DEFAULT_SWATCHES = {
@@ -55,7 +58,12 @@ function broadcastPreview() {
 	if (previewFrame) return;
 	previewFrame = requestAnimationFrame(() => {
 		previewFrame = 0;
-		broadcast({ buttonColors: { ...buttonColors, [buttonType]: currentHex() } });
+		const custom = selectedCustom();
+		broadcast(
+			custom
+				? { buttonColors, customButtons: customButtons.with(customButtons.indexOf(custom), { ...custom, color: currentHex(), on: true }) }
+				: { buttonColors: { ...buttonColors, [buttonType]: currentHex() }, customButtons },
+		);
 	});
 }
 
@@ -108,7 +116,12 @@ let favorites = [];
 let buttonColors = {};
 // Every picked color, so a type that is switched off gets it back when switched on.
 let savedButtonColors = {};
+// Single buttons picked on the page: { name, kind, selector, color, on }.
+let customButtons = [];
+// A button type, or "c" plus the index of a single button.
 let buttonType = "round";
+
+const selectedCustom = () => (/^c\d+$/.test(buttonType) ? customButtons[buttonType.slice(1)] : undefined);
 
 const currentHex = () => hsvToHex(hsv.h, hsv.s, hsv.v);
 
@@ -133,39 +146,74 @@ function setFromHex(hex) {
 	return true;
 }
 
-// Each type's dot shows its picked color, or the game's own.
+// Each dot shows the color in use: the picked one, or the game's own.
 function renderTypes() {
-	for (const input of typeInputs) {
-		input.checked = input.value === buttonType;
-		input.nextElementSibling.style.backgroundColor = buttonColors[input.value] ?? DEFAULT_SWATCHES[input.value];
+	customList.replaceChildren(
+		...customButtons.map((button, i) => {
+			const row = customTemplate.content.cloneNode(true);
+			const [radio, toggle] = row.querySelectorAll("input");
+			radio.value = toggle.value = `c${i}`;
+			row.querySelector(".type-name").textContent = button.name;
+			row.querySelector(".type").title = button.name;
+			toggle.setAttribute("aria-label", `Custom color for ${button.name}`);
+			return row;
+		}),
+	);
+	for (const row of typeList.querySelectorAll(".type")) {
+		const [radio, toggle] = row.querySelectorAll("input");
+		const custom = customButtons[radio.value.slice(1)];
+		radio.checked = radio.value === buttonType;
+		toggle.checked = custom ? custom.on !== false : radio.value in buttonColors;
+		row.querySelector(".type-dot").style.backgroundColor =
+			custom?.color ?? buttonColors[radio.value] ?? DEFAULT_SWATCHES[radio.value];
 	}
-	for (const input of typeToggles) input.checked = input.value in buttonColors;
-	resetColor.textContent = `Reset ${buttonType} buttons to default`;
+	resetColor.textContent = selectedCustom() ? "Remove this button" : `Reset ${buttonType} buttons to default`;
 }
 
-// Point the picker at a button type.
+// Point the picker at a button type or single button.
 function selectType(type) {
 	buttonType = type;
 	// No pick, or an unreadable stored color, shows the game's own color.
-	if (!setFromHex(savedButtonColors[type])) setFromHex(DEFAULT_SWATCHES[type]);
+	if (!setFromHex(selectedCustom()?.color ?? savedButtonColors[type])) setFromHex(DEFAULT_SWATCHES[type]);
 	renderTypes();
 }
 
 function setButtonColors(colors) {
 	buttonColors = colors;
 	save({ shapeColors: buttonColors, savedShapeColors: savedButtonColors });
-	broadcast({ buttonColors });
+	broadcast({ buttonColors, customButtons });
 	renderTypes();
 }
 
-// Persist the current color for the selected button type and push it to tabs.
+function setCustomButtons(buttons) {
+	customButtons = buttons;
+	save({ customButtons });
+	broadcast({ buttonColors, customButtons });
+	renderTypes();
+}
+
+function updateCustom(custom, changes) {
+	setCustomButtons(customButtons.with(customButtons.indexOf(custom), { ...custom, ...changes }));
+}
+
+// Persist the current color for the selected button or type and push it to tabs.
 function persistCurrent() {
+	const custom = selectedCustom();
+	if (custom) {
+		updateCustom(custom, { color: currentHex(), on: true });
+		return;
+	}
 	savedButtonColors = { ...savedButtonColors, [buttonType]: currentHex() };
 	setButtonColors({ ...buttonColors, [buttonType]: currentHex() });
 }
 
-// Give the selected button type the game's look again.
+// Give the selected button or type its normal look again.
 function switchTypeOff() {
+	const custom = selectedCustom();
+	if (custom) {
+		updateCustom(custom, { on: false });
+		return;
+	}
 	const { [buttonType]: _, ...rest } = buttonColors;
 	setButtonColors(rest);
 }
@@ -276,6 +324,7 @@ function addCurrentFavorite() {
 toggle.addEventListener("change", () => {
 	const isNight = toggle.checked;
 	artworkToggle.disabled = !isNight;
+	pickButton.disabled = !isNight;
 	save({ nightMode: isNight });
 	broadcast({ nightMode: isNight });
 });
@@ -285,34 +334,61 @@ artworkToggle.addEventListener("change", () => {
 });
 
 resetColor.addEventListener("click", () => {
-	delete savedButtonColors[buttonType];
-	switchTypeOff();
+	const custom = selectedCustom();
+	if (custom) {
+		buttonType = "round";
+		setCustomButtons(customButtons.filter((button) => button !== custom));
+	} else {
+		delete savedButtonColors[buttonType];
+		switchTypeOff();
+	}
 	selectType(buttonType);
 });
 
-for (const input of typeToggles) {
-	input.addEventListener("change", () => {
-		const isOn = input.checked;
-		selectType(input.value);
-		if (isOn) persistCurrent();
+typeList.addEventListener("change", ({ target }) => {
+	// Read first: selecting redraws the rows.
+	const { name, value, checked } = target;
+	selectType(value);
+	if (name === "typeOn") {
+		if (checked) persistCurrent();
 		else switchTypeOff();
-	});
-}
-for (const input of typeInputs) input.addEventListener("change", () => selectType(input.value));
+	}
+	// Redrawn rows lose focus: give it back to the same control.
+	typeList.querySelector(`input[name="${name}"][value="${value}"]`).focus();
+});
+
+// The popup closes when the page is clicked, so the page takes it from here.
+pickButton.addEventListener("click", async () => {
+	// A type without a picked color shows the game's green, which would make the
+	// new button look unchanged: start it on a favorite instead.
+	const isPicked = selectedCustom() || savedButtonColors[buttonType];
+	const pickColor = isPicked ? currentHex() : (favorites[0] ?? SEED_FAVS[0]);
+	try {
+		const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+		await chrome.tabs.sendMessage(tab.id, { pickColor });
+		window.close();
+	} catch {
+		pickHint.textContent = "Open a Travian page and refresh it first.";
+	}
+});
 
 // purpleButtonColor: the single color saved before 2.7.38, for every type.
 chrome.storage.local
-	.get({ nightMode: true, nightAssets: true, shapeColors: null, savedShapeColors: {}, purpleButtonColor: null, favoriteColors: null })
+	.get({ nightMode: true, nightAssets: true, shapeColors: null, savedShapeColors: {}, customButtons: [], editButton: null, purpleButtonColor: null, favoriteColors: null })
 	.then((res) => {
 		toggle.checked = res.nightMode !== false;
 		artworkToggle.checked = res.nightAssets !== false;
 		artworkToggle.disabled = !toggle.checked;
+		pickButton.disabled = !toggle.checked;
 		const stored =
 			res.shapeColors ??
 			Object.fromEntries(Object.keys(DEFAULT_SWATCHES).map((type) => [type, res.purpleButtonColor]));
 		buttonColors = Object.fromEntries(Object.entries(stored).filter(([, color]) => hexToRgb(color)));
 		savedButtonColors = { ...res.savedShapeColors, ...buttonColors };
-		selectType(buttonType);
+		customButtons = (Array.isArray(res.customButtons) ? res.customButtons : []).filter((b) => hexToRgb(b?.color));
+		// Open on a button that was just picked on the page.
+		if (res.editButton) save({ editButton: null });
+		selectType(customButtons[res.editButton?.slice(1)] ? res.editButton : buttonType);
 		// Drop anything in the favorites list that isn't a #rrggbb color, so one
 		// bad entry can't stop the strip (and its "+" button) from rendering.
 		favorites = Array.isArray(res.favoriteColors)
