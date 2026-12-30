@@ -1718,7 +1718,7 @@ button.textButtonV1:is(.green, .purple):hover,
 .buttonFramed:is(.round, .rectangle):is(.green, .purple, .orange):is(.disabled, :disabled)::before,
 button.textButtonV1:is(.green, .purple):is(.disabled, :disabled),
 button.textButtonV1:is(.green, .purple):is(.disabled, :disabled):hover {
-  filter: saturate(0.2) brightness(0.72) !important;
+  filter: saturate(0.8) brightness(0.8) !important;
 }`;
 
 // Adds or removes the recolor to match the current setting. A color change only
