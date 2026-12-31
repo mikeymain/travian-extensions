@@ -6,7 +6,7 @@
 	},
 	"manifest_version": 3,
 	"name": "Travian Rank Tracker",
-	"version": "5.2.8",
+	"version": "5.2.9",
 	"description": "Tracks weekly Top 10, general rankings and history graphs.",
 	"permissions": [
 		"storage",
@@ -25,7 +25,7 @@
 	],
 	"background": {
 		"service_worker": "background.js",
-		"scripts": ["utils.js", "background.js"]
+		"scripts": ["power.js", "content-scripts.js", "utils.js", "background.js"]
 	},
 	"action": {
 		"default_popup": "popup.html",
@@ -42,29 +42,5 @@
 		"32": "icon32.png",
 		"48": "icon48.png",
 		"128": "icon128.png"
-	},
-	"content_scripts": [
-		{
-			"matches": [
-				"*://*.travian.com/*",
-				"*://*.travian.org/*",
-				"*://*.travian.net/*",
-				"*://*.travian.us/*",
-				"*://*.travian.de/*"
-			],
-			"js": ["server-activity.js"],
-			"run_at": "document_end"
-		},
-		{
-			"matches": [
-				"*://*.travian.com/statistics/*",
-				"*://*.travian.org/statistics/*",
-				"*://*.travian.net/statistics/*",
-				"*://*.travian.us/statistics/*",
-				"*://*.travian.de/statistics/*"
-			],
-			"js": ["utils.js", "stats-collector.js"],
-			"run_at": "document_end"
-		}
-	]
+	}
 }

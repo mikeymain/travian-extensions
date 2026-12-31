@@ -1,4 +1,8 @@
 I18N_DICTS.pt = {
+	"Refresh tabs": "Recarregar abas",
+	"Refresh open tabs to apply": "Recarregue as abas abertas para aplicar",
+	"Turn the extension on or off": "Ligar ou desligar a extensão",
+	"Extension on": "Extensão ligada",
 	"Open a Travian tab, then reopen this popup.": "Abra uma página do Travian e reabra esta janela.",
 	"Updating…": "Atualizando…",
 	"Session expired": "A sessão expirou",

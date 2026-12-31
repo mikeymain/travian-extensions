@@ -1,4 +1,8 @@
 I18N_DICTS.pl = {
+	"Refresh tabs": "Odśwież karty",
+	"Refresh open tabs to apply": "Odśwież otwarte karty, aby zastosować",
+	"Turn the extension on or off": "Włącz lub wyłącz rozszerzenie",
+	"Extension on": "Rozszerzenie włączone",
 	"Open a Travian tab, then reopen this popup.": "Otwórz kartę Travian i ponownie otwórz to okno.",
 	"Updating…": "Aktualizowanie…",
 	"Session expired": "Wygasła sesja",

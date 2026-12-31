@@ -2,7 +2,9 @@
 
 Records player statistics and displays rankings, historical changes and comparison graphs.
 
-**Version 5.2.8 · JavaScript · Manifest V3**
+**Version 5.2.9 · JavaScript · Manifest V3**
+
+Turn the extension on or off with the switch in its toolbar popup. Off adds nothing to pages and shows **OFF** on the icon; your data stays. Press **Refresh tabs** to apply the change to open tabs.
 
 [All extensions](../../README.md) · [Privacy policy](../../docs/rank-tracker-privacy.md)
 

@@ -1,4 +1,8 @@
 I18N_DICTS.fr = {
+	"Refresh tabs": "Actualiser les onglets",
+	"Refresh open tabs to apply": "Actualisez les onglets ouverts pour appliquer",
+	"Turn the extension on or off": "Activer ou désactiver l’extension",
+	"Extension on": "Extension activée",
 	"Open a Travian tab, then reopen this popup.": "Ouvrez un onglet Travian, puis rouvrez ce popup.",
 	"Updating…": "Actualisation…",
 	"Session expired": "Session expirée",

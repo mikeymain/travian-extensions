@@ -4,6 +4,7 @@
 		<meta charset="utf-8" />
 		<title data-i18n="Rank Tracker">Rank Tracker</title>
 		<link rel="stylesheet" href="popup.css" />
+		<link rel="stylesheet" href="power-switch.css" />
 		<script src="chart.js"></script>
 		<script src="utils.js"></script>
 		<script src="popup/i18n.js"></script>
@@ -22,6 +23,8 @@
 		<script src="popup/history-view.js"></script>
 		<script src="popup/backup.js"></script>
 		<script src="popup/app.js"></script>
+		<script src="power.js"></script>
+		<script src="power-switch.js" defer></script>
 	</head>
 	<body>
 		<header class="topbar">
@@ -45,6 +48,10 @@
 					<span class="lang-code" aria-hidden="true">EN</span>
 				</button>
 				<div class="lang-menu" id="lang-menu" popover aria-label="Language" data-i18n-aria="Language"></div>
+			</div>
+			<div class="power">
+				<button type="button" id="power-refresh" title="Refresh open tabs to apply" data-i18n-title="Refresh open tabs to apply" data-i18n="Refresh tabs" hidden>Refresh tabs</button>
+				<input type="checkbox" role="switch" id="power-switch" title="Turn the extension on or off" aria-label="Extension on" data-i18n-title="Turn the extension on or off" data-i18n-aria="Extension on">
 			</div>
 			<div class="topbar-actions">
 				<button class="icon-btn" id="btn-backup" type="button" title="Export data" aria-label="Export data" data-i18n-title="Export data" data-i18n-aria="Export data">

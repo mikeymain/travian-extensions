@@ -1,4 +1,4 @@
-if (typeof importScripts === "function") importScripts("utils.js");
+if (typeof importScripts === "function") importScripts("power.js", "content-scripts.js", "utils.js");
 
 // Minimal service worker — alarm-based fetching removed (v5.1).
 // Stats are now collected passively by stats-collector.js content script
@@ -59,6 +59,7 @@ function staleServerPlan(all, now) {
 
 async function pruneStaleServers() {
 	try {
+		if (!(await Power.isOn())) return; // servers are not stamped while off
 		const all = await chrome.storage.local.get(null);
 		let plan = staleServerPlan(all, Date.now());
 		if ("serverUrls" in plan.set || "serverUrl" in plan.set || plan.remove.includes("serverUrl")) {
@@ -106,6 +107,9 @@ chrome.runtime.onInstalled.addListener(async () => {
 	await ensurePruneAlarm();
 	await extendServerStamps();
 	await pruneStaleServers();
+});
+Power.onChange((on) => {
+	if (on) extendServerStamps();
 });
 chrome.alarms?.onAlarm?.addListener((alarm) => {
 	if (alarm.name === PRUNE_ALARM) pruneStaleServers();

@@ -1,4 +1,8 @@
 I18N_DICTS.it = {
+	"Refresh tabs": "Ricarica schede",
+	"Refresh open tabs to apply": "Ricarica le schede aperte per applicare",
+	"Turn the extension on or off": "Attiva o disattiva l’estensione",
+	"Extension on": "Estensione attiva",
 	"Open a Travian tab, then reopen this popup.": "Apri una scheda Travian, poi riapri il popup.",
 	"Updating…": "Aggiornamento…",
 	"Session expired": "La sessione è scaduta",

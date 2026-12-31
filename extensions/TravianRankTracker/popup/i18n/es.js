@@ -1,4 +1,8 @@
 I18N_DICTS.es = {
+	"Refresh tabs": "Recargar pestañas",
+	"Refresh open tabs to apply": "Recarga las pestañas abiertas para aplicar",
+	"Turn the extension on or off": "Activar o desactivar la extensión",
+	"Extension on": "Extensión activada",
 	"Open a Travian tab, then reopen this popup.": "Abre una pestaña de Travian y vuelve a abrir este panel.",
 	"Updating…": "Actualizando…",
 	"Session expired": "La sesión se terminó",

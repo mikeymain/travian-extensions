@@ -1,4 +1,8 @@
 I18N_DICTS.de = {
+	"Refresh tabs": "Tabs neu laden",
+	"Refresh open tabs to apply": "Offene Tabs neu laden, um es anzuwenden",
+	"Turn the extension on or off": "Erweiterung ein- oder ausschalten",
+	"Extension on": "Erweiterung an",
 	"Open a Travian tab, then reopen this popup.": "Travian-Tab öffnen, dann Popup neu öffnen.",
 	"Updating…": "Aktualisiere…",
 	"Session expired": "Sitzung abgelaufen",

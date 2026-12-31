@@ -1,4 +1,8 @@
 I18N_DICTS.ru = {
+	"Refresh tabs": "Обновить вкладки",
+	"Refresh open tabs to apply": "Обновите открытые вкладки, чтобы применить",
+	"Turn the extension on or off": "Включить или выключить расширение",
+	"Extension on": "Расширение включено",
 	"Open a Travian tab, then reopen this popup.": "Откройте вкладку Travian и заново откройте это окно.",
 	"Updating…": "Обновление…",
 	"Session expired": "Ваша сессия истекла",

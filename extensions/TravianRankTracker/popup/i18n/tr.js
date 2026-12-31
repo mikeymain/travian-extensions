@@ -1,4 +1,8 @@
 I18N_DICTS.tr = {
+	"Refresh tabs": "Sekmeleri yenile",
+	"Refresh open tabs to apply": "Uygulamak için açık sekmeleri yenile",
+	"Turn the extension on or off": "Eklentiyi aç veya kapat",
+	"Extension on": "Eklenti açık",
 	"Open a Travian tab, then reopen this popup.": "Bir Travian sekmesi açın, ardından bu pencereyi yeniden açın.",
 	"Updating…": "Güncelleniyor…",
 	"Session expired": "Oturum sona erdi",

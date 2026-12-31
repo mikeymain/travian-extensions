@@ -1,4 +1,8 @@
 I18N_DICTS.ar = {
+	"Refresh tabs": "تحديث التبويبات",
+	"Refresh open tabs to apply": "حدّث التبويبات المفتوحة لتطبيق التغيير",
+	"Turn the extension on or off": "تشغيل الإضافة أو إيقافها",
+	"Extension on": "الإضافة مفعّلة",
 	"Open a Travian tab, then reopen this popup.": "افتح تبويب Travian ثم أعد فتح هذه النافذة.",
 	"Updating…": "جارٍ التحديث…",
 	"Session expired": "انتهت صلاحية الجلسة",
