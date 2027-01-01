@@ -601,6 +601,8 @@ function hvChartOptions(tokens, savedZoom) {
 				usePointStyle: true,
 				titleFont: { ...font, weight: "600" },
 				bodyFont: font,
+				// Rows follow the hovered dots from top to bottom, whatever axis they sit on.
+				itemSort: (a, b) => a.element.y - b.element.y,
 				callbacks: { label: hvTooltipLabel },
 			},
 		},
