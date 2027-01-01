@@ -32,6 +32,7 @@ async function startPopup() {
 
 	const prefs = await api.storage.local.get(["serverUrl", "serverUrls", "velocityMode", "appZoom"]);
 	initAppZoom(prefs.appZoom);
+	await hvExpireZoom();
 	popupState.isVelocityMode = prefs.velocityMode ?? false;
 
 	const tab = (await api.tabs.query({ active: true, currentWindow: true }))[0];

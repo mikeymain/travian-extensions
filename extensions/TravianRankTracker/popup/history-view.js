@@ -205,6 +205,12 @@ function hvRenderGroups(chart) {
 	document.getElementById("group-list").replaceChildren(...chips);
 }
 
+/** Popup open: drop the wheel zoom if the graph was last shown or zoomed over 30 minutes ago. */
+async function hvExpireZoom() {
+	const { graphSeen } = await api.storage.local.get("graphSeen");
+	if (Date.now() - graphSeen > 30 * 60_000) await api.storage.local.remove("graphZoom");
+}
+
 /** Wheel zoom (mouse-centred) and Shift+wheel pan on the chart canvas. */
 function hvInitChartZoom(canvas) {
 	let updating = false;
@@ -249,7 +255,7 @@ function hvInitChartZoom(canvas) {
 				max = Math.min(total - 1, max);
 			}
 
-			api.storage.local.set({ graphZoom: { min, max } });
+			api.storage.local.set({ graphZoom: { min, max }, graphSeen: Date.now() });
 			api.storage.local.remove("graphRange");
 			hvSetPressed("seg-range", () => false);
 			hvSetXRange(chart, min, max, "none");
@@ -295,6 +301,7 @@ async function loadGraph(filter, storageKey) {
 		return;
 	}
 	hvShowEmpty(false);
+	api.storage.local.set({ graphSeen: Date.now() });
 
 	const prepared = withHourlyIncome(prepareHistory(hist));
 	const intervalMs = GRAPH_INTERVALS[filter];
